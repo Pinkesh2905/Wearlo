@@ -39,8 +39,8 @@ export const Navbar: React.FC = () => {
       {/* Desktop Top Navbar (md & above) */}
       <header className="sticky top-0 z-40 w-full bg-bg/95 backdrop-blur-md border-b border-hairline transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link href="/closet" className="flex items-center space-x-3 group">
+          {/* Desktop Brand Logo */}
+          <Link href="/closet" className="hidden md:flex items-center space-x-3 group">
             <div className="w-8 h-8 rounded-full bg-accent text-bg flex items-center justify-center font-display font-bold italic text-sm group-hover:scale-105 transition-transform duration-200">
               W
             </div>
