@@ -47,15 +47,15 @@ export default function ClosetPage() {
     <div className="min-h-screen bg-bg flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        {/* Header & Upload Action */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-hairline">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-28 md:pb-12 space-y-6 md:space-y-8">
+        {/* Header & Desktop Upload Action */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 border-b border-hairline">
           <div>
             <div className="flex items-center space-x-2 text-brass font-mono text-[10px] font-bold uppercase tracking-widest mb-1">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Digital Wardrobe Archive</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-display font-semibold italic text-ink tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-display font-semibold italic text-ink tracking-tight">
               My Closet
             </h1>
             <p className="font-mono text-xs text-taupe mt-1">
@@ -65,7 +65,7 @@ export default function ClosetPage() {
 
           <button
             onClick={() => setIsUploadOpen(true)}
-            className="flex items-center justify-center space-x-2 px-6 py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest shadow-sm transition-all duration-200"
+            className="hidden md:flex items-center justify-center space-x-2 px-6 py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest shadow-sm transition-all duration-200"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Garment</span>
@@ -73,10 +73,10 @@ export default function ClosetPage() {
         </div>
 
         {/* Search & Filters Panel */}
-        <div className="editorial-card p-5 rounded space-y-5">
+        <div className="editorial-card p-4 sm:p-5 rounded space-y-4 sm:space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Search form */}
-            <form onSubmit={handleSearch} className="relative flex-1 max-w-md font-mono">
+            <form onSubmit={handleSearch} className="relative flex-1 font-mono">
               <Search className="w-4 h-4 text-taupe absolute left-3.5 top-3" />
               <input
                 type="text"
@@ -95,7 +95,7 @@ export default function ClosetPage() {
           </div>
         </div>
 
-        {/* Asymmetric Masonry Item Grid */}
+        {/* Responsive Item Grid: 1 col (<480px), 2 cols (480px-767px), 3 cols (768px-1023px), 4 cols (1024px+) */}
         {isLoading ? (
           <div className="py-24 flex flex-col items-center justify-center font-mono">
             <Loader2 className="w-6 h-6 text-accent animate-spin mb-3" />
@@ -105,7 +105,7 @@ export default function ClosetPage() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="py-20 editorial-card rounded text-center flex flex-col items-center justify-center p-8"
+            className="py-16 sm:py-20 editorial-card rounded text-center flex flex-col items-center justify-center p-6 sm:p-8"
           >
             <div className="w-14 h-14 rounded-full bg-bg border border-hairline flex items-center justify-center text-taupe mb-4">
               <Shirt className="w-7 h-7 stroke-[1.5]" />
@@ -124,7 +124,7 @@ export default function ClosetPage() {
             </button>
           </motion.div>
         ) : (
-          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             <AnimatePresence>
               {items.map((item) => (
                 <ItemCard key={item.id} item={item} />
@@ -133,6 +133,16 @@ export default function ClosetPage() {
           </div>
         )}
       </main>
+
+      {/* Floating Action Button (FAB) for Mobile Add Garment */}
+      <button
+        onClick={() => setIsUploadOpen(true)}
+        className="md:hidden fixed bottom-20 right-4 z-30 shadow-xl bg-accent hover:bg-accent-hover text-white p-3.5 rounded-full flex items-center justify-center space-x-2 border border-white/20 active:scale-95 transition-all"
+        title="Add Garment"
+      >
+        <Plus className="w-5 h-5 stroke-[2.5]" />
+        <span className="font-sans font-bold text-xs uppercase tracking-wider pr-1">Add</span>
+      </button>
 
       {/* Upload Modal */}
       {isUploadOpen && <UploadModal onClose={() => setIsUploadOpen(false)} />}

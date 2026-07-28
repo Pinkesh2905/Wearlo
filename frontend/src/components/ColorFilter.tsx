@@ -29,13 +29,13 @@ export const ColorFilter: React.FC = () => {
           <button
             key={c.name}
             onClick={() => setColorFilter(isActive ? '' : c.name)}
-            className={`group relative flex items-center justify-center w-7 h-7 rounded-full transition-transform duration-200 ${
+            className={`group relative flex items-center justify-center w-8 h-8 sm:w-7 sm:h-7 rounded-full transition-transform duration-200 flex-shrink-0 ${
               isActive ? 'scale-110 ring-2 ring-accent ring-offset-2 ring-offset-bg' : 'hover:scale-105'
             }`}
             title={c.name}
           >
             <span
-              className="w-5 h-5 rounded-full border border-hairline shadow-sm"
+              className="w-5.5 h-5.5 sm:w-5 sm:h-5 rounded-full border border-hairline shadow-sm"
               style={{ backgroundColor: c.hex }}
             />
             <span className="absolute -bottom-6 hidden group-hover:block px-1.5 py-0.5 text-[9px] font-mono uppercase bg-ink text-white rounded whitespace-nowrap z-20 pointer-events-none">

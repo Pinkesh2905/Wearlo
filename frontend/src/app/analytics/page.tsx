@@ -95,10 +95,10 @@ export default function AnalyticsPage() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
   return (
-    <div className="min-h-screen bg-bg text-ink pb-16 font-sans">
+    <div className="min-h-screen bg-bg text-ink font-sans">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-28 md:pb-12 space-y-8 sm:space-y-10">
         {/* Title Header */}
         <motion.div
           initial={{ opacity: 0, y: -15 }}
@@ -109,7 +109,7 @@ export default function AnalyticsPage() {
             <Sparkles className="w-3.5 h-3.5" />
             <span>Wardrobe Utilization & Metrics</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-display font-semibold italic text-ink">
+          <h1 className="text-2xl sm:text-4xl font-display font-semibold italic text-ink">
             Analytics & History
           </h1>
           <p className="font-mono text-xs text-taupe max-w-xl mx-auto">
@@ -122,16 +122,16 @@ export default function AnalyticsPage() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-5 font-mono"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 font-mono"
         >
           {/* Current Streak */}
-          <div className="editorial-card rounded p-5 flex items-center space-x-4">
-            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-brass">
+          <div className="editorial-card rounded p-4 sm:p-5 flex items-center space-x-4">
+            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-brass shrink-0">
               <Flame className="w-5 h-5" />
             </div>
             <div>
               <p className="text-[10px] uppercase font-bold text-taupe tracking-widest">Current Streak</p>
-              <p className="text-2xl font-bold text-brass">
+              <p className="text-xl sm:text-2xl font-bold text-brass">
                 {streak ? `${streak.current_streak} Days` : '0 Days'}
               </p>
               <p className="text-[10px] text-taupe mt-0.5">
@@ -143,13 +143,13 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Longest Streak */}
-          <div className="editorial-card rounded p-5 flex items-center space-x-4">
-            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-accent">
+          <div className="editorial-card rounded p-4 sm:p-5 flex items-center space-x-4">
+            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-accent shrink-0">
               <Trophy className="w-5 h-5" />
             </div>
             <div>
               <p className="text-[10px] uppercase font-bold text-taupe tracking-widest">Best Record</p>
-              <p className="text-2xl font-bold text-ink">
+              <p className="text-xl sm:text-2xl font-bold text-ink">
                 {streak ? `${streak.longest_streak} Days` : '0 Days'}
               </p>
               <p className="text-[10px] text-taupe mt-0.5">Longest consecutive streak</p>
@@ -157,13 +157,13 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Total Outfits Logged */}
-          <div className="editorial-card rounded p-5 flex items-center space-x-4">
-            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-ink">
+          <div className="editorial-card rounded p-4 sm:p-5 flex items-center space-x-4">
+            <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-ink shrink-0">
               <CalendarIcon className="w-5 h-5" />
             </div>
             <div>
               <p className="text-[10px] uppercase font-bold text-taupe tracking-widest">Outfits Logged</p>
-              <p className="text-2xl font-bold text-ink">{outfitHistory.length}</p>
+              <p className="text-xl sm:text-2xl font-bold text-ink">{outfitHistory.length}</p>
               <p className="text-[10px] text-taupe mt-0.5">Total logged combinations</p>
             </div>
           </div>
@@ -174,21 +174,21 @@ export default function AnalyticsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="editorial-card rounded p-6 sm:p-8 space-y-6"
+          className="editorial-card rounded p-4 sm:p-8 space-y-5 sm:space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-3">
-              <div className="p-2 rounded bg-bg border border-hairline text-brass">
+              <div className="p-2 rounded bg-bg border border-hairline text-brass shrink-0">
                 <CalendarIcon className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-xl font-display font-semibold italic text-ink">Outfit Log Calendar</h2>
+                <h2 className="text-lg sm:text-xl font-display font-semibold italic text-ink">Outfit Log Calendar</h2>
                 <p className="font-mono text-xs text-taupe">Click highlighted dates to inspect logged outfit history</p>
               </div>
             </div>
 
             {/* Month Navigator */}
-            <div className="flex items-center space-x-2 bg-bg px-3 py-1.5 rounded border border-hairline font-mono text-xs">
+            <div className="flex items-center justify-between sm:justify-start space-x-2 bg-bg px-3 py-1.5 rounded border border-hairline font-mono text-xs self-start sm:self-auto w-full sm:w-auto">
               <button
                 onClick={handlePrevMonth}
                 className="p-1 text-taupe hover:text-ink transition-colors"
@@ -207,21 +207,21 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          {/* Calendar Grid */}
-          <div className="grid grid-cols-7 gap-2 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-taupe py-2 border-b border-hairline">
-            <span>Sun</span>
-            <span>Mon</span>
-            <span>Tue</span>
-            <span>Wed</span>
-            <span>Thu</span>
-            <span>Fri</span>
-            <span>Sat</span>
+          {/* Calendar Grid Header */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-taupe py-2 border-b border-hairline">
+            <span><span className="hidden sm:inline">Sun</span><span className="sm:hidden">S</span></span>
+            <span><span className="hidden sm:inline">Mon</span><span className="sm:hidden">M</span></span>
+            <span><span className="hidden sm:inline">Tue</span><span className="sm:hidden">T</span></span>
+            <span><span className="hidden sm:inline">Wed</span><span className="sm:hidden">W</span></span>
+            <span><span className="hidden sm:inline">Thu</span><span className="sm:hidden">T</span></span>
+            <span><span className="hidden sm:inline">Fri</span><span className="sm:hidden">F</span></span>
+            <span><span className="hidden sm:inline">Sat</span><span className="sm:hidden">S</span></span>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 font-mono">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 font-mono">
             {/* Empty lead-in cells */}
             {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
-              <div key={`empty-${idx}`} className="h-14 sm:h-16 rounded bg-bg/40 border border-transparent" />
+              <div key={`empty-${idx}`} className="h-11 sm:h-16 rounded bg-bg/40 border border-transparent" />
             ))}
 
             {/* Month Days */}
@@ -238,7 +238,7 @@ export default function AnalyticsPage() {
                   onClick={() => loggedItem && setSelectedLog(loggedItem)}
                   disabled={!loggedItem}
                   className={`
-                    h-14 sm:h-16 rounded p-2 flex flex-col items-center justify-between
+                    h-11 sm:h-16 rounded p-1 sm:p-2 flex flex-col items-center justify-between
                     transition-all duration-200 relative border
                     ${
                       loggedItem
@@ -249,12 +249,12 @@ export default function AnalyticsPage() {
                     }
                   `}
                 >
-                  <span className={`text-xs font-bold ${isToday ? 'text-accent' : ''}`}>
+                  <span className={`text-[11px] sm:text-xs font-bold ${isToday ? 'text-accent' : ''}`}>
                     {dayNum}
                   </span>
 
                   {loggedItem && (
-                    <div className="flex items-center space-x-1 bg-brass text-bg px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider">
+                    <div className="flex items-center justify-center space-x-1 bg-brass text-bg px-1 sm:px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wider">
                       <Sparkles className="w-2 h-2" />
                       <span className="hidden sm:inline">Worn</span>
                     </div>
@@ -283,11 +283,11 @@ export default function AnalyticsPage() {
               </p>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex items-center space-x-1.5 bg-surface p-1 rounded border border-hairline self-start sm:self-auto font-sans">
+            {/* Filter Tabs (Horizontal scroll on mobile) */}
+            <div className="flex items-center space-x-1.5 bg-surface p-1 rounded border border-hairline overflow-x-auto scrollbar-none font-sans self-start sm:self-auto">
               <button
                 onClick={() => setActiveTab('most')}
-                className={`px-4 py-1.5 rounded text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`px-3.5 py-1.5 rounded text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
                   activeTab === 'most'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -297,7 +297,7 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setActiveTab('least')}
-                className={`px-4 py-1.5 rounded text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`px-3.5 py-1.5 rounded text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
                   activeTab === 'least'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -307,7 +307,7 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setActiveTab('never')}
-                className={`px-4 py-1.5 rounded text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`px-3.5 py-1.5 rounded text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
                   activeTab === 'never'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -318,9 +318,9 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          {/* Tab Content Items Grid */}
+          {/* Tab Content Items Grid: 1 col (<480px), 2 cols (480-767px), 3/4 cols (768px+) */}
           {filteredItems.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {filteredItems.map((item) => {
                 const img = item.processed_image_url || item.original_image_url;
                 const fullImg = img ? (img.startsWith('http') ? img : `${API_URL}${img}`) : null;
@@ -379,16 +379,20 @@ export default function AnalyticsPage() {
         </motion.section>
       </main>
 
-      {/* Logged Day Detail Modal */}
+      {/* Logged Day Detail Modal (Mobile Bottom Sheet Presentation) */}
       <AnimatePresence>
         {selectedLog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-ink/60 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-bg rounded max-w-lg w-full p-6 border border-hairline shadow-2xl relative space-y-5"
+              initial={{ y: '100%', opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: '100%', opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="bg-bg rounded-t-2xl md:rounded-xl max-w-lg w-full p-5 sm:p-6 border-t md:border border-hairline shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))] md:pb-6"
             >
+              {/* Drag handle */}
+              <div className="w-10 h-1 bg-hairline rounded-full mx-auto -mt-2 mb-2 md:hidden" />
+
               <button
                 onClick={() => setSelectedLog(null)}
                 className="absolute top-4 right-4 p-1.5 rounded bg-surface text-taupe hover:text-ink border border-hairline"
@@ -400,7 +404,7 @@ export default function AnalyticsPage() {
                 <span className="font-mono text-[10px] font-bold text-brass uppercase tracking-widest">
                   Outfit History Logged On
                 </span>
-                <h3 className="text-2xl font-display font-semibold italic text-ink">
+                <h3 className="text-xl sm:text-2xl font-display font-semibold italic text-ink">
                   {new Date(selectedLog.worn_date).toLocaleDateString('default', {
                     weekday: 'long',
                     month: 'short',

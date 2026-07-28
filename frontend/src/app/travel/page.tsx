@@ -106,10 +106,10 @@ export default function TravelPage() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
   return (
-    <div className="min-h-screen bg-bg text-ink pb-16 font-sans">
+    <div className="min-h-screen bg-bg text-ink font-sans">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-28 md:pb-12 space-y-8 sm:space-y-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -15 }}
@@ -120,7 +120,7 @@ export default function TravelPage() {
             <Plane className="w-3.5 h-3.5" />
             <span>Travel Itinerary Engine</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-display font-semibold italic text-ink">
+          <h1 className="text-2xl sm:text-4xl font-display font-semibold italic text-ink">
             Trip Packing Planner
           </h1>
           <p className="font-mono text-xs text-taupe max-w-xl mx-auto">
@@ -133,9 +133,9 @@ export default function TravelPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="editorial-card rounded p-6 sm:p-8 space-y-6"
+          className="editorial-card rounded p-4 sm:p-8 space-y-5 sm:space-y-6"
         >
-          <h2 className="text-xl font-display font-semibold italic text-ink flex items-center space-x-2">
+          <h2 className="text-lg sm:text-xl font-display font-semibold italic text-ink flex items-center space-x-2">
             <Plus className="w-5 h-5 text-accent" />
             <span>Create New Travel Plan</span>
           </h2>
@@ -146,7 +146,7 @@ export default function TravelPage() {
             </div>
           )}
 
-          <form onSubmit={handleCreateTrip} className="space-y-6 font-mono">
+          <form onSubmit={handleCreateTrip} className="space-y-5 sm:space-y-6 font-mono">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Destination */}
               <div>
@@ -171,7 +171,7 @@ export default function TravelPage() {
                     placeholder="e.g. Paris, Tokyo, London"
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
-                    className="w-full pl-9 pr-10 py-2 rounded bg-bg border border-hairline text-xs text-ink focus:outline-none focus:border-accent"
+                    className="w-full pl-9 pr-10 py-2.5 rounded bg-bg border border-hairline text-xs text-ink focus:outline-none focus:border-accent"
                   />
                   <button
                     type="button"
@@ -211,7 +211,7 @@ export default function TravelPage() {
               <label className="block text-[10px] font-bold text-taupe mb-2 uppercase tracking-widest">
                 Planned Trip Occasions
               </label>
-              <div className="flex flex-wrap gap-2 font-sans">
+              <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none font-sans">
                 {OCCASIONS.map((occ) => {
                   const isSelected = selectedOccasions.includes(occ);
                   return (
@@ -219,7 +219,7 @@ export default function TravelPage() {
                       key={occ}
                       type="button"
                       onClick={() => toggleOccasion(occ)}
-                      className={`px-4 py-1.5 rounded text-xs font-semibold uppercase tracking-wider border flex items-center space-x-1.5 transition-all ${
+                      className={`px-4 py-2 sm:py-1.5 rounded text-xs font-semibold uppercase tracking-wider border flex items-center space-x-1.5 transition-all whitespace-nowrap min-h-[38px] sm:min-h-[34px] flex-shrink-0 ${
                         isSelected
                           ? 'bg-accent text-white border-accent shadow-sm'
                           : 'bg-surface text-taupe border-hairline hover:border-ink hover:text-ink'
@@ -237,7 +237,7 @@ export default function TravelPage() {
             <button
               type="submit"
               disabled={isCreatingPlan}
-              className="w-full sm:w-auto px-8 py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest shadow-sm transition-all flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-8 py-3.5 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest shadow-sm transition-all flex items-center justify-center space-x-2"
             >
               {isCreatingPlan ? (
                 <>
@@ -268,24 +268,24 @@ export default function TravelPage() {
             <h3 className="text-[10px] font-bold text-taupe uppercase tracking-widest">
               Saved Travel Itineraries ({plans.length})
             </h3>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex items-center space-x-3 overflow-x-auto pb-2 scrollbar-none font-mono">
               {plans.map((p) => {
                 const isSelected = selectedPlanId === p.id;
                 return (
                   <button
                     key={p.id}
                     onClick={() => handleSelectPlan(p.id)}
-                    className={`px-4 py-3 rounded border text-left transition-all ${
+                    className={`px-4 py-3 rounded border text-left transition-all min-w-[200px] flex-shrink-0 ${
                       isSelected
                         ? 'bg-surface border-accent text-ink shadow-sm'
                         : 'bg-surface border-hairline text-taupe hover:border-ink hover:text-ink'
                     }`}
                   >
-                    <div className="flex items-center space-x-2 font-bold text-xs text-ink mb-1">
-                      <MapPin className="w-3.5 h-3.5 text-brass" />
-                      <span>{p.destination}</span>
+                    <div className="flex items-center space-x-2 font-bold text-xs text-ink mb-1 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-brass shrink-0" />
+                      <span className="truncate">{p.destination}</span>
                     </div>
-                    <p className="text-[10px] text-taupe">
+                    <p className="text-[10px] text-taupe truncate">
                       {p.start_date} → {p.end_date}
                     </p>
                   </button>
@@ -311,13 +311,13 @@ export default function TravelPage() {
               className="space-y-6"
             >
               {/* Trip Header Banner */}
-              <div className="editorial-card rounded p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono">
+              <div className="editorial-card rounded p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono">
                 <div>
                   <span className="text-[10px] font-bold text-brass uppercase tracking-widest">
                     Packing Itinerary For
                   </span>
-                  <h2 className="text-2xl font-display font-semibold italic text-ink flex items-center space-x-2">
-                    <Plane className="w-5 h-5 text-accent" />
+                  <h2 className="text-xl sm:text-2xl font-display font-semibold italic text-ink flex items-center space-x-2">
+                    <Plane className="w-5 h-5 text-accent shrink-0" />
                     <span>{activePackingList.destination}</span>
                   </h2>
                   <p className="text-xs text-taupe mt-1">
@@ -327,8 +327,8 @@ export default function TravelPage() {
 
                 {/* Repeated Item Warning Banner */}
                 {activePackingList.has_repeats && (
-                  <div className="flex items-center space-x-2 bg-brass/10 border border-brass/40 px-4 py-2 rounded text-brass text-xs font-semibold">
-                    <AlertTriangle className="w-4 h-4 text-brass flex-shrink-0" />
+                  <div className="flex items-center space-x-2 bg-brass/10 border border-brass/40 px-3.5 py-2 rounded text-brass text-xs font-semibold">
+                    <AlertTriangle className="w-4 h-4 text-brass shrink-0" />
                     <span>Limited wardrobe: Item repeated on consecutive days</span>
                   </div>
                 )}
@@ -339,12 +339,12 @@ export default function TravelPage() {
                 {activePackingList.days.map((day, idx) => (
                   <div
                     key={day.date}
-                    className="editorial-card rounded p-6 space-y-4"
+                    className="editorial-card rounded p-4 sm:p-6 space-y-4"
                   >
                     {/* Day Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline pb-3">
                       <div className="flex items-center space-x-3">
-                        <span className="w-7 h-7 rounded bg-bg text-brass font-bold text-xs flex items-center justify-center border border-hairline">
+                        <span className="w-7 h-7 rounded bg-bg text-brass font-bold text-xs flex items-center justify-center border border-hairline shrink-0">
                           {idx + 1}
                         </span>
                         <div>
@@ -356,7 +356,7 @@ export default function TravelPage() {
                       </div>
 
                       {/* Weather Info */}
-                      <div className="flex items-center space-x-3 bg-bg px-3 py-1.5 rounded border border-hairline text-xs">
+                      <div className="flex items-center space-x-3 bg-bg px-3 py-1.5 rounded border border-hairline text-xs self-start sm:self-auto">
                         <div className="flex items-center space-x-1.5 text-ink">
                           {day.weather.is_rainy ? (
                             <CloudRain className="w-4 h-4 text-accent" />
@@ -372,9 +372,9 @@ export default function TravelPage() {
                       </div>
                     </div>
 
-                    {/* Day Outfit Item Cards Grid */}
+                    {/* Day Outfit Item Cards Grid: 1 col (<480px), 2 cols (480-767px), 3/4 cols (768px+) */}
                     {day.items.length > 0 ? (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                         {day.items.map((pi) => {
                           const item = pi.closet_item;
                           const img = item.processed_image_url || item.original_image_url;

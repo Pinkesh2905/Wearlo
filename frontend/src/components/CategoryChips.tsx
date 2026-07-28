@@ -15,7 +15,7 @@ export const CategoryChips: React.FC = () => {
           <button
             key={cat.value || 'all'}
             onClick={() => setCategoryFilter(cat.value)}
-            className={`px-3.5 py-1.5 rounded text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all duration-200 font-sans border ${
+            className={`px-4 py-2 sm:py-1.5 rounded text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all duration-200 font-sans border min-h-[38px] sm:min-h-[34px] flex items-center justify-center ${
               isActive
                 ? 'bg-accent text-white border-accent shadow-sm'
                 : 'bg-surface text-taupe hover:text-ink border-hairline hover:bg-bg'

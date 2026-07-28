@@ -41,7 +41,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ duration: 0.25 }}
-        className="group relative editorial-card rounded-md overflow-hidden transition-all duration-300 hover:shadow-md mb-6 break-inside-avoid flex flex-col justify-between"
+        className="group relative editorial-card rounded-md overflow-hidden transition-all duration-300 hover:shadow-md flex flex-col justify-between"
       >
         {/* Garment Tag Anchored Top-Right */}
         <div className="absolute top-0 right-3 z-30 pointer-events-auto">
@@ -49,15 +49,15 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
         </div>
 
         {/* Hero Image Container */}
-        <div className="relative w-full bg-[#FAF8F5] p-5 flex items-center justify-center min-h-[220px] overflow-hidden">
+        <div className="relative w-full bg-[#FAF8F5] p-4 sm:p-5 flex items-center justify-center min-h-[160px] sm:min-h-[220px] overflow-hidden">
           {displayImage ? (
             <img
               src={displayImage}
               alt={item.category}
-              className="w-full h-auto max-h-[320px] object-contain filter drop-shadow-sm group-hover:scale-102 transition-transform duration-300"
+              className="w-full h-auto max-h-[260px] sm:max-h-[320px] object-contain filter drop-shadow-sm group-hover:scale-102 transition-transform duration-300"
             />
           ) : (
-            <div className="flex flex-col items-center text-taupe py-12">
+            <div className="flex flex-col items-center text-taupe py-8 sm:py-12">
               <Shirt className="w-8 h-8 mb-2 stroke-[1.5]" />
               <span className="font-mono text-xs">No preview</span>
             </div>
@@ -72,8 +72,8 @@ export const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
             </div>
           )}
 
-          {/* Quiet Action Buttons Bar on Hover */}
-          <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-bg/90 via-bg/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-end space-x-1.5 z-20">
+          {/* Action Buttons Bar (always visible on touch/mobile, hover on desktop) */}
+          <div className="absolute inset-x-0 bottom-0 p-2 sm:p-2.5 bg-gradient-to-t from-bg/90 via-bg/40 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-end space-x-1.5 z-20">
             <button
               onClick={() => setIsEditing(true)}
               className="p-1.5 rounded bg-surface hover:bg-bg text-ink border border-hairline transition-colors shadow-sm"

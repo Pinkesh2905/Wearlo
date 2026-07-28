@@ -83,7 +83,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-md editorial-card p-8 rounded border border-hairline shadow-sm relative overflow-hidden"
+      className="w-full max-w-md editorial-card p-5 sm:p-8 rounded border border-hairline shadow-sm relative overflow-hidden"
     >
       {/* Header Logo */}
       <div className="flex flex-col items-center text-center mb-8">
