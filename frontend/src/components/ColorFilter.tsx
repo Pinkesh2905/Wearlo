@@ -35,7 +35,7 @@ export const ColorFilter: React.FC = () => {
             title={c.name}
           >
             <span
-              className="w-5.5 h-5.5 sm:w-5 sm:h-5 rounded-full border border-hairline shadow-sm"
+              className="w-6 h-6 sm:w-5 sm:h-5 rounded-full border border-hairline shadow-sm shrink-0"
               style={{ backgroundColor: c.hex }}
             />
             <span className="absolute -bottom-6 hidden group-hover:block px-1.5 py-0.5 text-[9px] font-mono uppercase bg-ink text-white rounded whitespace-nowrap z-20 pointer-events-none">
