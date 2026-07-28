@@ -16,3 +16,7 @@ python-decouple>=3.8
 requests>=2.31.0
 transformers>=4.40.0
 torch>=2.0.0
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+dj-database-url>=2.1.0
+
