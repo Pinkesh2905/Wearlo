@@ -12,6 +12,7 @@ export interface OutfitResponse {
   id: number;
   occasion_tag: Occasion;
   generated_at: string;
+  is_favorite?: boolean;
   items: OutfitItemResponse[];
 }
 
@@ -44,9 +45,10 @@ interface OutfitState {
   isLogged: boolean;
   error: string | null;
   setOccasion: (occasion: Occasion) => void;
-  generateOutfit: (lat?: number, lon?: number) => Promise<void>;
-  regenerate: (lat?: number, lon?: number) => Promise<void>;
+  generateOutfit: (lat?: number, lon?: number, planId?: number) => Promise<void>;
+  regenerate: (lat?: number, lon?: number, planId?: number) => Promise<void>;
   logAsWorn: () => Promise<void>;
+  toggleFavorite: (outfitId?: number) => Promise<void>;
   reset: () => void;
 }
 
@@ -64,7 +66,7 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
     set({ selectedOccasion: occasion, currentOutfit: null, weather: null, excludedOutfitIds: [], isLogged: false, error: null });
   },
 
-  generateOutfit: async (lat?: number, lon?: number) => {
+  generateOutfit: async (lat?: number, lon?: number, planId?: number) => {
     const { selectedOccasion } = get();
     set({ isLoading: true, error: null, isLogged: false });
 
@@ -75,7 +77,11 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
         params.append('lon', lon.toString());
       }
 
-      const response = await api.get<GenerateResponse>(`/outfits/generate/?${params.toString()}`);
+      const endpoint = planId
+        ? `/travel/plans/${planId}/outfit/?${params.toString()}`
+        : `/outfits/generate/?${params.toString()}`;
+
+      const response = await api.get<GenerateResponse>(endpoint);
       set({
         currentOutfit: response.data.outfit,
         weather: response.data.weather,
@@ -89,7 +95,7 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
     }
   },
 
-  regenerate: async (lat?: number, lon?: number) => {
+  regenerate: async (lat?: number, lon?: number, planId?: number) => {
     const { selectedOccasion, currentOutfit, excludedOutfitIds } = get();
     set({ isLoading: true, error: null, isLogged: false });
 
@@ -107,7 +113,11 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
         params.append('exclude', newExcludes.join(','));
       }
 
-      const response = await api.get<GenerateResponse>(`/outfits/generate/?${params.toString()}`);
+      const endpoint = planId
+        ? `/travel/plans/${planId}/outfit/?${params.toString()}`
+        : `/outfits/generate/?${params.toString()}`;
+
+      const response = await api.get<GenerateResponse>(endpoint);
       set({
         currentOutfit: response.data.outfit,
         weather: response.data.weather,
@@ -133,6 +143,39 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
       const errorObj = err as { response?: { data?: { detail?: string } } };
       const detail = errorObj.response?.data?.detail || 'Failed to log outfit.';
       set({ error: detail, isLogging: false });
+    }
+  },
+
+  toggleFavorite: async (outfitId?: number) => {
+    const { currentOutfit } = get();
+    const id = outfitId || currentOutfit?.id;
+    if (!id) return;
+
+    // Optimistic update
+    if (currentOutfit && currentOutfit.id === id) {
+      set({
+        currentOutfit: {
+          ...currentOutfit,
+          is_favorite: !currentOutfit.is_favorite,
+        },
+      });
+    }
+
+    try {
+      const res = await api.patch<OutfitResponse>(`/outfits/${id}/favorite/`);
+      if (get().currentOutfit?.id === id) {
+        set({
+          currentOutfit: {
+            ...get().currentOutfit!,
+            is_favorite: res.data.is_favorite,
+          },
+        });
+      }
+    } catch {
+      // Revert optimistic update on error
+      if (get().currentOutfit?.id === id && currentOutfit) {
+        set({ currentOutfit });
+      }
     }
   },
 

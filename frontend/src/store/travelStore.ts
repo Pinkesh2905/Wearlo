@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { api } from '@/lib/api';
 import type { ClosetItem } from '@/store/closetStore';
-import type { WeatherData } from '@/store/outfitStore';
+import type { WeatherData, OutfitResponse } from '@/store/outfitStore';
 import type { Occasion } from '@/lib/constants';
 
 export interface TravelPlan {
@@ -17,8 +17,9 @@ export interface TravelPlan {
 export interface PackingItemDetail {
   id: number;
   closet_item: ClosetItem;
-  day_assigned: string;
+  day_assigned: string | null;
   is_repeated: boolean;
+  is_packed: boolean;
 }
 
 export interface PackingDay {
@@ -41,13 +42,16 @@ export interface PackingListResponse {
 
 interface TravelState {
   plans: TravelPlan[];
+  activeTrip: TravelPlan | null;
   activePackingList: PackingListResponse | null;
   isLoadingPlans: boolean;
+  isLoadingActiveTrip: boolean;
   isCreatingPlan: boolean;
   isLoadingPackingList: boolean;
   error: string | null;
 
   fetchPlans: () => Promise<void>;
+  fetchActiveTrip: () => Promise<TravelPlan | null>;
   createPlan: (data: {
     destination: string;
     start_date: string;
@@ -55,13 +59,17 @@ interface TravelState {
     occasions: Occasion[];
   }) => Promise<TravelPlan>;
   fetchPackingList: (planId: number) => Promise<void>;
+  togglePackedItem: (itemId: number, isPacked?: boolean) => Promise<void>;
+  addPackingItem: (planId: number, closetItemId: number) => Promise<void>;
   resetActiveList: () => void;
 }
 
-export const useTravelStore = create<TravelState>((set) => ({
+export const useTravelStore = create<TravelState>((set, get) => ({
   plans: [],
+  activeTrip: null,
   activePackingList: null,
   isLoadingPlans: false,
+  isLoadingActiveTrip: false,
   isCreatingPlan: false,
   isLoadingPackingList: false,
   error: null,
@@ -73,6 +81,19 @@ export const useTravelStore = create<TravelState>((set) => ({
       set({ plans: res.data, isLoadingPlans: false });
     } catch {
       set({ isLoadingPlans: false, error: 'Failed to fetch travel plans.' });
+    }
+  },
+
+  fetchActiveTrip: async () => {
+    set({ isLoadingActiveTrip: true });
+    try {
+      const res = await api.get<{ active_plan: TravelPlan | null }>('/travel/plans/active/');
+      const plan = res.data.active_plan;
+      set({ activeTrip: plan, isLoadingActiveTrip: false });
+      return plan;
+    } catch {
+      set({ activeTrip: null, isLoadingActiveTrip: false });
+      return null;
     }
   },
 
@@ -100,6 +121,41 @@ export const useTravelStore = create<TravelState>((set) => ({
       set({ activePackingList: res.data, isLoadingPackingList: false });
     } catch {
       set({ isLoadingPackingList: false, error: 'Failed to generate packing list.' });
+    }
+  },
+
+  togglePackedItem: async (itemId: number, isPacked?: boolean) => {
+    try {
+      const payload = isPacked !== undefined ? { is_packed: isPacked } : {};
+      const res = await api.patch<PackingItemDetail>(`/travel/packing-items/${itemId}/`, payload);
+      const updatedItem = res.data;
+
+      // Optimistically update activePackingList state
+      set((state) => {
+        if (!state.activePackingList) return state;
+        const updatedDays = state.activePackingList.days.map((day) => ({
+          ...day,
+          items: day.items.map((item) => (item.id === itemId ? updatedItem : item)),
+        }));
+        return {
+          activePackingList: {
+            ...state.activePackingList,
+            days: updatedDays,
+          },
+        };
+      });
+    } catch (err: any) {
+      console.error('Failed to toggle packed status:', err);
+    }
+  },
+
+  addPackingItem: async (planId: number, closetItemId: number) => {
+    try {
+      await api.post(`/travel/plans/${planId}/packing-items/`, { closet_item_id: closetItemId });
+      // Refresh packing list
+      await get().fetchPackingList(planId);
+    } catch (err: any) {
+      console.error('Failed to add item to packing list:', err);
     }
   },
 

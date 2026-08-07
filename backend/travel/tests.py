@@ -247,3 +247,89 @@ class TravelAPITest(TestCase):
         self.client.force_authenticate(user=None)
         resp = self.client.get("/api/travel/plans/")
         self.assertEqual(resp.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class PackedItemTravelOutfitTests(TestCase):
+    """
+    Tests covering travel-time outfit scoping to packed items:
+    1. Trip-scoped outfit generation only pulls from packed items.
+    2. Unchecking an item removes it from eligibility.
+    3. Incomplete packed set returns clear missing-category message rather than falling back to full closet.
+    4. Normal (non-trip) outfit generation is unaffected.
+    """
+
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            email="packed_user@example.com",
+            password="password123"
+        )
+        self.client.force_authenticate(user=self.user)
+
+        # Packed Closet Items
+        self.packed_top = _create_item(self.user, "top", "#FFFFFF", "White")
+        self.packed_bottom = _create_item(self.user, "bottom", "#0000FF", "Blue")
+        self.packed_shoes = _create_item(self.user, "shoes", "#000000", "Black")
+
+        # Unpacked Closet Item (in user's closet, but NOT packed for the trip)
+        self.unpacked_top = _create_item(self.user, "top", "#FF0000", "Red")
+
+        # Create Travel Plan
+        self.plan = TravelPlan.objects.create(
+            user=self.user,
+            destination="Tokyo",
+            start_date=date.today(),
+            end_date=date.today() + timedelta(days=3),
+            occasions=["Casual"],
+        )
+
+        # Add packed items (is_packed=True)
+        self.p_top = PackingListItem.objects.create(travel_plan=self.plan, closet_item=self.packed_top, is_packed=True)
+        self.p_bottom = PackingListItem.objects.create(travel_plan=self.plan, closet_item=self.packed_bottom, is_packed=True)
+        self.p_shoes = PackingListItem.objects.create(travel_plan=self.plan, closet_item=self.packed_shoes, is_packed=True)
+
+        # Add unpacked item record (is_packed=False)
+        self.p_unpacked_top = PackingListItem.objects.create(travel_plan=self.plan, closet_item=self.unpacked_top, is_packed=False)
+
+    def test_trip_scoped_outfit_only_pulls_from_packed_items(self):
+        resp = self.client.get(f"/api/travel/plans/{self.plan.id}/outfit/?occasion=Casual")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        outfit_data = resp.data["outfit"]
+        item_ids = [item["closet_item"]["id"] for item in outfit_data["items"]]
+
+        self.assertIn(self.packed_top.id, item_ids)
+        self.assertIn(self.packed_bottom.id, item_ids)
+        self.assertIn(self.packed_shoes.id, item_ids)
+        self.assertNotIn(self.unpacked_top.id, item_ids)
+
+    def test_unchecking_item_removes_it_from_eligibility(self):
+        # Uncheck packed top via toggle endpoint
+        toggle_resp = self.client.patch(f"/api/travel/packing-items/{self.p_top.id}/", {"is_packed": False}, format="json")
+        self.assertEqual(toggle_resp.status_code, status.HTTP_200_OK)
+        self.assertFalse(toggle_resp.data["is_packed"])
+
+        # Now no packed top is available
+        resp = self.client.get(f"/api/travel/plans/{self.plan.id}/outfit/?occasion=Casual")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("detail", resp.data)
+        self.assertIn("tops or dresses", resp.data["detail"])
+
+    def test_incomplete_packed_set_returns_clear_missing_category_message(self):
+        # Uncheck shoes
+        self.client.patch(f"/api/travel/packing-items/{self.p_shoes.id}/", {"is_packed": False}, format="json")
+
+        resp = self.client.get(f"/api/travel/plans/{self.plan.id}/outfit/?occasion=Casual")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("detail", resp.data)
+        self.assertIn("shoes", resp.data["detail"])
+
+    def test_normal_outfit_generation_unaffected(self):
+        # Normal outfits endpoint should still access full closet including unpacked_top
+        resp = self.client.get("/api/outfits/generate/?occasion=Casual")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        outfit_data = resp.data["outfit"]
+        item_ids = [item["closet_item"]["id"] for item in outfit_data["items"]]
+
+        # Both tops are in user's full closet, so endpoint functions normally
+        self.assertTrue(len(item_ids) >= 3)
+

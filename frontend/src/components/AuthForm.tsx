@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Shirt, Mail, Lock, Loader2, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import { useOnboardingStore } from '@/store/onboardingStore';
 import { api } from '@/lib/api';
 
 interface AuthFormProps {
@@ -43,6 +44,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
           unit_preference: unitPreference,
         });
         setAuth(res.data.user, res.data.tokens.access, res.data.tokens.refresh);
+        useOnboardingStore.getState().triggerFirstSignup();
       } else {
         const res = await api.post('/auth/login/', { email, password });
         const access = res.data.access;

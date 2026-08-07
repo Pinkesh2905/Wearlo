@@ -586,3 +586,113 @@ class OutfitAPITest(TestCase):
 
         self.assertNotIn(blazer_formal_only.id, filtered_ids)
         self.assertIn(blazer_casual_tagged.id, filtered_ids)
+
+
+class OutfitFavoriteTests(TestCase):
+    """Tests for outfit favorite toggling, permissions, and favorites list endpoint."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(email="fav_user@example.com", password="Password123!")
+        self.other_user = User.objects.create_user(email="other_user@example.com", password="Password123!")
+
+        self.top = _make_item(self.user, "top")
+        self.bottom = _make_item(self.user, "bottom")
+        self.shoes = _make_item(self.user, "shoes")
+
+        self.outfit = Outfit.objects.create(user=self.user, occasion_tag="Casual")
+        OutfitItem.objects.create(outfit=self.outfit, closet_item=self.top)
+        OutfitItem.objects.create(outfit=self.outfit, closet_item=self.bottom)
+        OutfitItem.objects.create(outfit=self.outfit, closet_item=self.shoes)
+
+    def test_outfit_is_favorite_default_false(self):
+        self.assertFalse(self.outfit.is_favorite)
+
+    def test_toggle_favorite_on_and_off(self):
+        self.client.force_authenticate(user=self.user)
+
+        # Toggle on
+        res1 = self.client.patch(f"/api/outfits/{self.outfit.id}/favorite/")
+        self.assertEqual(res1.status_code, status.HTTP_200_OK)
+        self.assertTrue(res1.data["is_favorite"])
+        self.outfit.refresh_from_db()
+        self.assertTrue(self.outfit.is_favorite)
+
+        # Toggle off
+        res2 = self.client.patch(f"/api/outfits/{self.outfit.id}/favorite/")
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        self.assertFalse(res2.data["is_favorite"])
+        self.outfit.refresh_from_db()
+        self.assertFalse(self.outfit.is_favorite)
+
+    def test_explicit_set_favorite(self):
+        self.client.force_authenticate(user=self.user)
+
+        res = self.client.patch(
+            f"/api/outfits/{self.outfit.id}/favorite/",
+            {"is_favorite": True},
+            format="json"
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertTrue(res.data["is_favorite"])
+
+    def test_cannot_favorite_another_users_outfit(self):
+        self.client.force_authenticate(user=self.other_user)
+
+        res = self.client.patch(f"/api/outfits/{self.outfit.id}/favorite/")
+        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        self.outfit.refresh_from_db()
+        self.assertFalse(self.outfit.is_favorite)
+
+    def test_favorites_list_returns_only_own_favorited(self):
+        self.client.force_authenticate(user=self.user)
+
+        # Favorite user's outfit
+        self.outfit.is_favorite = True
+        self.outfit.save()
+
+        # Create favorited outfit for other user
+        other_top = _make_item(self.other_user, "top")
+        other_outfit = Outfit.objects.create(user=self.other_user, occasion_tag="Work", is_favorite=True)
+        OutfitItem.objects.create(outfit=other_outfit, closet_item=other_top)
+
+        res = self.client.get("/api/outfits/favorites/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 1)
+        self.assertEqual(res.data[0]["id"], self.outfit.id)
+        self.assertTrue(res.data[0]["is_favorite"])
+
+
+class OutfitHistoryThumbnailDataTests(TestCase):
+    """Tests confirming history endpoint provides image URLs and favorite status for calendar rendering."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(email="history_user@example.com", password="Password123!")
+        self.client.force_authenticate(user=self.user)
+
+        self.top = _make_item(self.user, "top")
+        self.bottom = _make_item(self.user, "bottom")
+
+        self.outfit = Outfit.objects.create(user=self.user, occasion_tag="Casual", is_favorite=True)
+        OutfitItem.objects.create(outfit=self.outfit, closet_item=self.top)
+        OutfitItem.objects.create(outfit=self.outfit, closet_item=self.bottom)
+
+        self.log = OutfitLog.objects.create(user=self.user, outfit=self.outfit, worn_date=date.today())
+
+    def test_history_returns_item_image_urls(self):
+        res = self.client.get("/api/outfits/history/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 1)
+        logged_outfit = res.data[0]["outfit"]
+        self.assertEqual(len(logged_outfit["items"]), 2)
+        top_item = logged_outfit["items"][0]["closet_item"]
+        self.assertIsNotNone(top_item["original_image_url"])
+
+    def test_history_favorited_outfit_distinguishable(self):
+        res = self.client.get("/api/outfits/history/")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        logged_outfit = res.data[0]["outfit"]
+        self.assertTrue(logged_outfit["is_favorite"])
+
+

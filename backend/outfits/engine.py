@@ -306,6 +306,7 @@ def generate_outfit(
     temp_celsius: float,
     is_rainy: bool,
     exclude_outfit_ids: Optional[list[int]] = None,
+    item_ids: Optional[list[int]] = None,
 ) -> Optional[list[ClosetItem]]:
     """
     Main entry point: compose and return the best-scoring outfit.
@@ -316,6 +317,9 @@ def generate_outfit(
         user=user,
         processing_status=ClosetItem.ProcessingStatus.COMPLETED,
     )
+    if item_ids is not None:
+        base_qs = base_qs.filter(id__in=item_ids)
+
 
     # 1. Filter by occasion
     filtered = filter_by_occasion(base_qs, occasion)

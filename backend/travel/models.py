@@ -33,11 +33,13 @@ class PackingListItem(models.Model):
         on_delete=models.CASCADE,
         related_name='packing_appearances',
     )
-    day_assigned = models.DateField()
+    day_assigned = models.DateField(null=True, blank=True)
     is_repeated = models.BooleanField(default=False)
+    is_packed = models.BooleanField(default=True)
 
     class Meta:
         ordering = ['day_assigned', 'id']
 
     def __str__(self) -> str:
-        return f"PackingItem #{self.pk} (Day {self.day_assigned}, Item {self.closet_item_id})"
+        return f"PackingItem #{self.pk} (Day {self.day_assigned}, Item {self.closet_item_id}, Packed={self.is_packed})"
+

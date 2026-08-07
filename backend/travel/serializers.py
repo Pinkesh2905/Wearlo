@@ -8,7 +8,8 @@ class PackingListItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PackingListItem
-        fields = ('id', 'closet_item', 'day_assigned', 'is_repeated')
+        fields = ('id', 'closet_item', 'day_assigned', 'is_repeated', 'is_packed')
+
 
 
 class TravelPlanSerializer(serializers.ModelSerializer):

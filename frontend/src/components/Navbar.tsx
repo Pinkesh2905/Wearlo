@@ -4,9 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shirt, LogOut, Sparkles, BarChart3, Flame, Plane, User, X, Thermometer } from 'lucide-react';
+import { Shirt, LogOut, Sparkles, BarChart3, Flame, Plane, User, X, Thermometer, HelpCircle } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useAnalyticsStore } from '@/store/analyticsStore';
+import { useOnboardingStore } from '@/store/onboardingStore';
+import { EditorialTooltip } from '@/components/EditorialTooltip';
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
@@ -28,10 +30,10 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinks = [
-    { href: '/closet', label: 'Closet', icon: Shirt },
-    { href: '/outfits', label: 'Outfits', icon: Sparkles },
-    { href: '/travel', label: 'Travel', icon: Plane },
-    { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { href: '/closet', label: 'Closet', icon: Shirt, explainer: 'Your digital wardrobe' },
+    { href: '/outfits', label: 'Outfits', icon: Sparkles, explainer: "Get today's outfit pick" },
+    { href: '/travel', label: 'Travel', icon: Plane, explainer: 'Pack smart for your next trip' },
+    { href: '/analytics', label: 'Analytics', icon: BarChart3, explainer: 'See what you actually wear' },
   ];
 
   return (
@@ -60,18 +62,19 @@ export const Navbar: React.FC = () => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center space-x-1.5 font-sans text-xs font-semibold uppercase tracking-wider px-3.5 py-2 rounded-md transition-all duration-200 border ${
-                    isActive
-                      ? 'bg-accent text-white border-accent shadow-sm'
-                      : 'text-taupe hover:text-ink hover:bg-surface border-transparent hover:border-hairline'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{link.label}</span>
-                </Link>
+                <EditorialTooltip key={link.href} text={link.explainer} tag={link.label} position="bottom">
+                  <Link
+                    href={link.href}
+                    className={`flex items-center space-x-1.5 font-sans text-xs font-semibold uppercase tracking-wider px-3.5 py-2 rounded-md transition-all duration-200 border ${
+                      isActive
+                        ? 'bg-accent text-white border-accent shadow-sm'
+                        : 'text-taupe hover:text-ink hover:bg-surface border-transparent hover:border-hairline'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{link.label}</span>
+                  </Link>
+                </EditorialTooltip>
               );
             })}
           </nav>
@@ -93,6 +96,14 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center space-x-2 font-mono text-xs text-taupe bg-surface px-3 py-1 rounded border border-hairline">
                 <span className="truncate max-w-[140px]">{user.email}</span>
               </div>
+              <button
+                onClick={() => useOnboardingStore.getState().openTutorial()}
+                className="flex items-center space-x-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-taupe hover:text-ink px-3 py-1.5 rounded-md hover:bg-surface border border-transparent hover:border-hairline transition-all duration-200"
+                title="Show tutorial again"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-brass" />
+                <span>Tutorial</span>
+              </button>
               <button
                 onClick={handleLogout}
                 className="flex items-center space-x-1.5 font-sans text-xs font-medium text-taupe hover:text-ink px-3 py-1.5 rounded-md hover:bg-surface border border-transparent hover:border-hairline transition-all duration-200"
@@ -151,29 +162,30 @@ export const Navbar: React.FC = () => {
               const isActive = pathname === link.href;
 
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex flex-col items-center justify-center py-1.5 rounded-lg transition-all relative ${
-                    isActive ? 'text-accent font-bold' : 'text-taupe hover:text-ink font-medium'
-                  }`}
-                >
-                  <div className="relative">
-                    <Icon className="w-5 h-5 stroke-[1.75]" />
-                    {link.href === '/analytics' && streak !== null && streak.current_streak > 0 && (
-                      <span className="absolute -top-1 -right-2.5 bg-brass text-bg text-[8px] font-mono font-bold px-1 rounded-full leading-tight">
-                        {streak.current_streak}
-                      </span>
+                <EditorialTooltip key={link.href} text={link.explainer} tag={link.label} position="top" className="w-full justify-center">
+                  <Link
+                    href={link.href}
+                    className={`flex flex-col items-center justify-center py-1.5 w-full rounded-lg transition-all relative ${
+                      isActive ? 'text-accent font-bold' : 'text-taupe hover:text-ink font-medium'
+                    }`}
+                  >
+                    <div className="relative">
+                      <Icon className="w-5 h-5 stroke-[1.75]" />
+                      {link.href === '/analytics' && streak !== null && streak.current_streak > 0 && (
+                        <span className="absolute -top-1 -right-2.5 bg-brass text-bg text-[8px] font-mono font-bold px-1 rounded-full leading-tight">
+                          {streak.current_streak}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] mt-1 tracking-tight">{link.label}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeTabIndicator"
+                        className="absolute bottom-0 w-8 h-[2.5px] bg-accent rounded-full"
+                      />
                     )}
-                  </div>
-                  <span className="text-[10px] mt-1 tracking-tight">{link.label}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeTabIndicator"
-                      className="absolute bottom-0 w-8 h-[2.5px] bg-accent rounded-full"
-                    />
-                  )}
-                </Link>
+                  </Link>
+                </EditorialTooltip>
               );
             })}
 
@@ -255,14 +267,27 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
 
-              {/* Logout Button */}
-              <button
-                onClick={handleLogout}
-                className="w-full py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center space-x-2 shadow-sm"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Log Out of Wearlo</span>
-              </button>
+              {/* Action Buttons */}
+              <div className="space-y-2 pt-2">
+                <button
+                  onClick={() => {
+                    setIsProfileOpen(false);
+                    useOnboardingStore.getState().openTutorial();
+                  }}
+                  className="w-full py-3 rounded bg-surface hover:bg-bg text-ink border border-hairline font-sans font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center space-x-2 shadow-xs"
+                >
+                  <HelpCircle className="w-4 h-4 text-brass" />
+                  <span>Show Tutorial Again</span>
+                </button>
+
+                <button
+                  onClick={handleLogout}
+                  className="w-full py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center space-x-2 shadow-sm"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Log Out of Wearlo</span>
+                </button>
+              </div>
             </motion.div>
           </div>
         )}

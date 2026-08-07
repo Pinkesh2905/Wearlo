@@ -1,16 +1,18 @@
 export interface CategoryOption {
   label: string;
   value: string;
+  explainer: string;
+  iconName: string;
 }
 
 export const CATEGORIES: CategoryOption[] = [
-  { label: 'All Items', value: '' },
-  { label: 'Top', value: 'top' },
-  { label: 'Bottom', value: 'bottom' },
-  { label: 'Dress', value: 'dress' },
-  { label: 'Outerwear', value: 'outerwear' },
-  { label: 'Shoes', value: 'shoes' },
-  { label: 'Accessory', value: 'accessory' },
+  { label: 'All Items', value: '', explainer: 'Browse your complete digitized wardrobe', iconName: 'Layers' },
+  { label: 'Top', value: 'top', explainer: 'Shirts, tees, sweaters, and blouses', iconName: 'Shirt' },
+  { label: 'Bottom', value: 'bottom', explainer: 'Pants, jeans, shorts, and skirts', iconName: 'Columns' },
+  { label: 'Dress', value: 'dress', explainer: 'One-piece dresses, gowns, and jumpsuits', iconName: 'Sparkles' },
+  { label: 'Outerwear', value: 'outerwear', explainer: 'Jackets, coats, and layer items', iconName: 'CloudRain' },
+  { label: 'Shoes', value: 'shoes', explainer: 'Sneakers, boots, heels, and flats', iconName: 'Footprints' },
+  { label: 'Accessory', value: 'accessory', explainer: 'Bags, hats, belts, and jewelry', iconName: 'Watch' },
 ];
 
 export const FIXED_TAXONOMY = CATEGORIES.filter(c => c.value !== '');

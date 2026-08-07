@@ -19,6 +19,7 @@ class Outfit(models.Model):
     )
     occasion_tag = models.CharField(max_length=20, choices=Occasion.choices)
     generated_at = models.DateTimeField(auto_now_add=True)
+    is_favorite = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-generated_at"]

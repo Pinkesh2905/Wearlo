@@ -46,27 +46,33 @@ interface AnalyticsState {
   wearCounts: AnalyticWearItem[];
   costPerWear: CostPerWearItem[];
   outfitHistory: OutfitLogHistoryItem[];
+  favorites: OutfitResponse[];
   isLoadingStreak: boolean;
   isLoadingWearCounts: boolean;
   isLoadingCostPerWear: boolean;
   isLoadingHistory: boolean;
+  isLoadingFavorites: boolean;
   error: string | null;
   fetchStreak: () => Promise<void>;
   fetchWearCounts: () => Promise<void>;
   fetchCostPerWear: () => Promise<void>;
   fetchHistory: () => Promise<void>;
+  fetchFavorites: () => Promise<void>;
+  toggleFavoriteInHistory: (outfitId: number) => Promise<void>;
   fetchAllAnalytics: () => Promise<void>;
 }
 
-export const useAnalyticsStore = create<AnalyticsState>((set) => ({
+export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   streak: null,
   wearCounts: [],
   costPerWear: [],
   outfitHistory: [],
+  favorites: [],
   isLoadingStreak: false,
   isLoadingWearCounts: false,
   isLoadingCostPerWear: false,
   isLoadingHistory: false,
+  isLoadingFavorites: false,
   error: null,
 
   fetchStreak: async () => {
@@ -109,13 +115,67 @@ export const useAnalyticsStore = create<AnalyticsState>((set) => ({
     }
   },
 
+  fetchFavorites: async () => {
+    set({ isLoadingFavorites: true });
+    try {
+      const res = await api.get<OutfitResponse[]>('/outfits/favorites/');
+      set({ favorites: res.data, isLoadingFavorites: false });
+    } catch {
+      set({ isLoadingFavorites: false });
+    }
+  },
+
+  toggleFavoriteInHistory: async (outfitId: number) => {
+    const { outfitHistory, favorites } = get();
+
+    // Optimistic update for outfitHistory
+    const updatedHistory = outfitHistory.map((item) => {
+      if (item.outfit.id === outfitId) {
+        return {
+          ...item,
+          outfit: {
+            ...item.outfit,
+            is_favorite: !item.outfit.is_favorite,
+          },
+        };
+      }
+      return item;
+    });
+
+    // Optimistic update for favorites
+    const isCurrentlyFav = favorites.some((f) => f.id === outfitId);
+    let updatedFavorites: OutfitResponse[];
+    if (isCurrentlyFav) {
+      updatedFavorites = favorites.filter((f) => f.id !== outfitId);
+    } else {
+      const matchInHistory = outfitHistory.find((item) => item.outfit.id === outfitId);
+      if (matchInHistory) {
+        updatedFavorites = [{ ...matchInHistory.outfit, is_favorite: true }, ...favorites];
+      } else {
+        updatedFavorites = favorites;
+      }
+    }
+
+    set({ outfitHistory: updatedHistory, favorites: updatedFavorites });
+
+    try {
+      await api.patch(`/outfits/${outfitId}/favorite/`);
+      // Refetch favorites to ensure accurate list
+      get().fetchFavorites();
+    } catch {
+      // Revert on error
+      set({ outfitHistory, favorites });
+    }
+  },
+
   fetchAllAnalytics: async () => {
-    const { fetchStreak, fetchWearCounts, fetchCostPerWear, fetchHistory } = useAnalyticsStore.getState();
+    const { fetchStreak, fetchWearCounts, fetchCostPerWear, fetchHistory, fetchFavorites } = useAnalyticsStore.getState();
     await Promise.all([
       fetchStreak(),
       fetchWearCounts(),
       fetchCostPerWear(),
       fetchHistory(),
+      fetchFavorites(),
     ]);
   },
 }));

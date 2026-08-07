@@ -157,3 +157,50 @@ class OutfitHistoryView(generics.ListAPIView):
         return OutfitLog.objects.filter(user=self.request.user).select_related(
             "outfit"
         ).prefetch_related("outfit__items__closet_item")
+
+
+class OutfitFavoriteToggleView(APIView):
+    """
+    PATCH /api/outfits/{id}/favorite/
+
+    Toggles or sets the is_favorite boolean on an outfit.
+    Scoped to the requesting user (403 if outfit belongs to another user).
+    """
+
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def patch(self, request, pk: int):
+        try:
+            outfit = Outfit.objects.get(pk=pk)
+        except Outfit.DoesNotExist:
+            return Response(
+                {"detail": "Outfit not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if outfit.user != request.user:
+            return Response(
+                {"detail": "You do not have permission to modify this outfit."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if "is_favorite" in request.data:
+            outfit.is_favorite = bool(request.data["is_favorite"])
+        else:
+            outfit.is_favorite = not outfit.is_favorite
+
+        outfit.save()
+        serializer = OutfitSerializer(outfit, context={"request": request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class OutfitFavoritesListView(generics.ListAPIView):
+    """GET /api/outfits/favorites/ — list favorited outfits."""
+
+    permission_classes = (permissions.IsAuthenticated,)
+    serializer_class = OutfitSerializer
+
+    def get_queryset(self):
+        return Outfit.objects.filter(
+            user=self.request.user, is_favorite=True
+        ).prefetch_related("items__closet_item")

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import ClientAuthInitializer from "@/components/ClientAuthInitializer";
+import { OnboardingWalkthrough } from "@/components/OnboardingWalkthrough";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -31,6 +32,7 @@ export default function RootLayout({
       <body className="bg-bg text-ink antialiased min-h-screen font-sans">
         <ClientAuthInitializer />
         {children}
+        <OnboardingWalkthrough />
       </body>
     </html>
   );

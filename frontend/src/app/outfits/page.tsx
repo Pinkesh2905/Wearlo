@@ -14,6 +14,7 @@ import {
   AlertCircle,
   MapPin,
   Flame,
+  Heart,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useAuthStore } from '@/store/authStore';
@@ -30,6 +31,9 @@ const OCCASION_ICONS: Record<Occasion, string> = {
   Travel: '✈️',
 };
 
+import { useTravelStore } from '@/store/travelStore';
+import { Plane } from 'lucide-react';
+
 export default function OutfitsPage() {
   const router = useRouter();
   const { user, isInitialized } = useAuthStore();
@@ -45,17 +49,26 @@ export default function OutfitsPage() {
     generateOutfit,
     regenerate,
     logAsWorn,
+    toggleFavorite,
   } = useOutfitStore();
+
+  const { activeTrip, fetchActiveTrip } = useTravelStore();
 
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [locationError, setLocationError] = useState(false);
 
-  // Auth redirect
+  // Auth redirect & fetch active trip
   useEffect(() => {
     if (isInitialized && !user) {
       router.push('/login');
     }
   }, [isInitialized, user, router]);
+
+  useEffect(() => {
+    if (user) {
+      fetchActiveTrip();
+    }
+  }, [user, fetchActiveTrip]);
 
   // Request geolocation once
   useEffect(() => {
@@ -73,12 +86,12 @@ export default function OutfitsPage() {
   }, []);
 
   const handleGenerate = useCallback(() => {
-    generateOutfit(userLocation?.lat, userLocation?.lon);
-  }, [generateOutfit, userLocation]);
+    generateOutfit(userLocation?.lat, userLocation?.lon, activeTrip?.id);
+  }, [generateOutfit, userLocation, activeTrip]);
 
   const handleRegenerate = useCallback(() => {
-    regenerate(userLocation?.lat, userLocation?.lon);
-  }, [regenerate, userLocation]);
+    regenerate(userLocation?.lat, userLocation?.lon, activeTrip?.id);
+  }, [regenerate, userLocation, activeTrip]);
 
   if (!isInitialized || !user) {
     return (
@@ -93,6 +106,35 @@ export default function OutfitsPage() {
       <Navbar />
 
       <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 md:py-10 pb-28 md:pb-12 flex-1">
+        {/* Active Trip Banner */}
+        {activeTrip && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="editorial-card rounded p-4 border border-brass/50 bg-brass/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs text-ink mb-6 shadow-xs"
+          >
+            <div className="flex items-center space-x-2.5">
+              <div className="p-1.5 rounded bg-brass text-bg shrink-0">
+                <Plane className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-ink">
+                  You&apos;re traveling in {activeTrip.destination}!
+                </p>
+                <p className="text-[10px] text-taupe">
+                  Showing daily outfit picks generated from your packed items only ({activeTrip.start_date} → {activeTrip.end_date}).
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => router.push('/travel')}
+              className="px-3 py-1.5 rounded bg-brass text-bg font-bold text-[10px] uppercase tracking-wider hover:bg-brass/90 transition-all self-start sm:self-auto shrink-0 shadow-xs"
+            >
+              Edit Packed Items →
+            </button>
+          </motion.div>
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -16 }}
@@ -253,16 +295,26 @@ export default function OutfitsPage() {
               exit={{ opacity: 0, y: -10 }}
               className="flex justify-center mb-6 font-mono"
             >
-              <div className="editorial-card rounded px-6 py-4 flex items-start space-x-3 max-w-md">
+              <div className="editorial-card rounded px-6 py-4 flex items-start space-x-3 max-w-md border border-brass/40 bg-brass/10">
                 <AlertCircle className="w-5 h-5 text-brass mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="text-xs text-ink">{error}</p>
-                  <button
-                    onClick={handleGenerate}
-                    className="text-[11px] text-accent hover:underline mt-2 font-bold uppercase tracking-wider"
-                  >
-                    Try again
-                  </button>
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-ink">{error}</p>
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={handleGenerate}
+                      className="text-[11px] text-accent hover:underline font-bold uppercase tracking-wider"
+                    >
+                      Try again
+                    </button>
+                    {activeTrip && (
+                      <button
+                        onClick={() => router.push('/travel')}
+                        className="text-[11px] text-brass hover:underline font-bold uppercase tracking-wider"
+                      >
+                        Edit Packing List →
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -334,6 +386,30 @@ export default function OutfitsPage() {
 
               {/* Action Buttons (Stacked full-width on mobile, side-by-side on desktop) */}
               <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4">
+                {/* Favorite Toggle */}
+                <motion.button
+                  id="favorite-btn"
+                  onClick={() => toggleFavorite(currentOutfit.id)}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`
+                    w-full sm:w-auto px-5 py-3 rounded border font-sans text-xs font-semibold uppercase tracking-wider
+                    transition-all duration-200 flex items-center justify-center space-x-2 shadow-sm
+                    ${
+                      currentOutfit.is_favorite
+                        ? 'bg-surface border-brass text-brass shadow-tag'
+                        : 'bg-surface border-hairline text-taupe hover:text-ink hover:border-ink'
+                    }
+                  `}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      currentOutfit.is_favorite ? 'fill-brass text-brass' : 'text-taupe'
+                    }`}
+                  />
+                  <span>{currentOutfit.is_favorite ? 'Favorited' : 'Favorite'}</span>
+                </motion.button>
+
                 {/* Regenerate */}
                 <motion.button
                   id="regenerate-btn"

@@ -5,6 +5,7 @@ export interface User {
   email: string;
   location?: string;
   unit_preference: string;
+  has_completed_onboarding?: boolean;
   created_at: string;
 }
 
@@ -14,6 +15,7 @@ interface AuthState {
   refreshToken: string | null;
   isInitialized: boolean;
   setAuth: (user: User, access: string, refresh: string) => void;
+  updateUser: (partialUser: Partial<User>) => void;
   setAccessToken: (access: string) => void;
   logout: () => void;
   initialize: () => void;
@@ -32,6 +34,17 @@ export const useAuthStore = create<AuthState>((set) => ({
       localStorage.setItem('refreshToken', refresh);
     }
     set({ user, accessToken: access, refreshToken: refresh });
+  },
+
+  updateUser: (partialUser) => {
+    set((state) => {
+      if (!state.user) return state;
+      const updatedUser = { ...state.user, ...partialUser };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      }
+      return { ...state, user: updatedUser };
+    });
   },
 
   setAccessToken: (access) => {

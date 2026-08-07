@@ -17,7 +17,7 @@ class OutfitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Outfit
-        fields = ("id", "occasion_tag", "generated_at", "items")
+        fields = ("id", "occasion_tag", "generated_at", "is_favorite", "items")
         read_only_fields = ("id", "generated_at")
 
 
