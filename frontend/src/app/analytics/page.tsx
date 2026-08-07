@@ -348,11 +348,11 @@ export default function AnalyticsPage() {
               </p>
             </div>
 
-            {/* Filter Tabs (Scrollable inside screen on mobile) */}
-            <div className="flex items-center space-x-1.5 bg-surface p-1 rounded border border-hairline overflow-x-auto scrollbar-none font-sans w-full max-w-full sm:w-auto flex-nowrap shrink-0">
+            {/* Filter Tabs: 2x2 Grid on Mobile for 100% visibility, Inline Bar on Desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 sm:gap-0 sm:space-x-1.5 bg-surface p-1 rounded border border-hairline font-sans w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab('most')}
-                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all ${
+                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all text-center flex items-center justify-center ${
                   activeTab === 'most'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -362,7 +362,7 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setActiveTab('least')}
-                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all ${
+                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all text-center flex items-center justify-center ${
                   activeTab === 'least'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -372,7 +372,7 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setActiveTab('never')}
-                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all ${
+                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all text-center flex items-center justify-center ${
                   activeTab === 'never'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
@@ -382,7 +382,7 @@ export default function AnalyticsPage() {
               </button>
               <button
                 onClick={() => setActiveTab('favorites')}
-                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center space-x-1.5 ${
                   activeTab === 'favorites'
                     ? 'bg-accent text-white shadow-sm'
                     : 'text-taupe hover:text-ink'
