@@ -58,7 +58,7 @@ export default function LandingPage() {
       const anchor = target.closest('a');
       if (anchor && anchor.hash && anchor.hash.startsWith('#')) {
         const targetEl = document.querySelector(anchor.hash);
-        if (targetEl) {
+        if (targetEl && targetEl instanceof HTMLElement) {
           e.preventDefault();
           lenis.scrollTo(targetEl, { offset: -80, duration: 1.5 });
         }
