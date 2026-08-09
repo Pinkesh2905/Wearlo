@@ -9,38 +9,44 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#F7F4EE",
-        ink: "#1C1B19",
-        taupe: "#8C7A6B",
+        bg: "#FFFFFF",
+        ink: "#1D1D1F",
+        secondary: "#6E6E73",
         accent: {
           DEFAULT: "#2F3E36",
           hover: "#232F29",
         },
-        brass: "#B08B5A",
-        hairline: "#E3DFD6",
+        hairline: "#E5E5E5",
         surface: "#FFFFFF",
-        // Legacy fallback mappings to avoid runtime breaks while refactoring components
-        background: "#F7F4EE",
-        border: "#E3DFD6",
+        // System mappings
+        background: "#FFFFFF",
+        border: "#E5E5E5",
         primary: {
-          DEFAULT: "#2F3E36",
-          hover: "#232F29",
-          muted: "rgba(47, 62, 54, 0.1)",
+          DEFAULT: "#1D1D1F",
+          hover: "#000000",
+          muted: "rgba(29, 29, 31, 0.08)",
         },
         text: {
-          main: "#1C1B19",
-          muted: "#8C7A6B",
-          dim: "#A39589",
-        }
+          main: "#1D1D1F",
+          muted: "#6E6E73",
+          dim: "#AEAEB2",
+        },
       },
       fontFamily: {
-        display: ['var(--font-fraunces)', 'serif'],
-        sans: ['var(--font-general-sans)', 'sans-serif'],
-        mono: ['var(--font-ibm-plex-mono)', 'monospace'],
+        sans: ['var(--font-instrument-sans)', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        serif: ['var(--font-instrument-serif)', 'Georgia', 'serif'],
+      },
+      spacing: {
+        'sp-1': '8px',
+        'sp-2': '16px',
+        'sp-3': '24px',
+        'sp-4': '32px',
+        'sp-5': '48px',
+        'sp-6': '64px',
+        'sp-8': '96px',
       },
       boxShadow: {
-        paper: '0 2px 12px rgba(28, 27, 25, 0.04)',
-        tag: '0 4px 14px rgba(176, 139, 90, 0.15)',
+        paper: '0 1px 4px rgba(0, 0, 0, 0.04)',
       }
     },
   },

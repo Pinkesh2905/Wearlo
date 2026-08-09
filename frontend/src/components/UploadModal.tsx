@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { motion } from 'framer-motion';
-import { X, UploadCloud, Loader2, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { X, UploadCloud, Loader2, Sparkles } from 'lucide-react';
 import { FIXED_TAXONOMY, OCCASIONS, Occasion, SEASONS, Season } from '@/lib/constants';
 import { useClosetStore } from '@/store/closetStore';
 
@@ -82,7 +82,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
       if (brand) formData.append('brand', brand);
       if (price) formData.append('purchase_price', price);
 
-      const newItem = await uploadItem(formData);
+      await uploadItem(formData);
       
       // Refresh items list
       fetchItems();
@@ -104,60 +104,60 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-ink/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-sp-3 bg-black/40 backdrop-blur-xs">
       <motion.div
         initial={{ y: '100%', opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-        className="w-full max-w-lg bg-bg rounded-t-2xl md:rounded-xl overflow-hidden border-t md:border border-hairline shadow-2xl relative flex flex-col max-h-[92vh] md:max-h-[85vh] my-0 md:my-auto pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-0"
+        transition={{ type: 'spring', damping: 30, stiffness: 200 }}
+        className="w-full max-w-lg bg-white rounded-t-2xl md:rounded-2xl overflow-hidden border-t md:border border-hairline shadow-2xl relative flex flex-col max-h-[92vh] md:max-h-[85vh] my-0 md:my-auto pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-0"
       >
         {/* Mobile drag handle */}
         <div className="w-10 h-1 bg-hairline rounded-full mx-auto my-2 md:hidden shrink-0" />
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-surface/50 border-b border-hairline flex items-center justify-between shrink-0">
+        <div className="p-sp-3 sm:p-sp-4 border-b border-hairline flex items-center justify-between shrink-0">
           <div>
-            <div className="flex items-center space-x-1.5 text-brass font-mono text-[10px] uppercase tracking-widest mb-0.5 font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center space-x-sp-1 text-secondary text-[11px] uppercase tracking-wide mb-0.5 font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-accent" />
               <span>Archival Cataloging</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-display font-semibold italic text-ink">
+            <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
               Upload Closet Item
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-taupe hover:text-ink rounded bg-surface border border-hairline transition-colors"
+            className="p-1.5 text-secondary hover:text-ink rounded-full bg-[#F5F5F7] border border-hairline transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Form Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-mono">
+        <div className="flex-1 overflow-y-auto p-sp-3 sm:p-sp-4 space-y-sp-3 text-xs">
           {error && (
-            <div className="p-3 rounded bg-red-50 border border-red-200 text-red-700 text-xs">
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-sp-3">
           {/* Dropzone */}
           <div
             {...getRootProps()}
-            className={`border-2 border-dashed rounded p-6 text-center cursor-pointer transition-all duration-200 ${
+            className={`border border-dashed rounded-xl p-sp-4 text-center cursor-pointer transition-all duration-200 ${
               isDragActive
-                ? 'border-accent bg-accent/5 scale-[0.99]'
+                ? 'border-ink bg-[#F5F5F7]'
                 : preview
-                ? 'border-hairline bg-surface'
-                : 'border-hairline hover:border-taupe bg-surface'
+                ? 'border-hairline bg-white'
+                : 'border-hairline hover:border-secondary bg-[#F5F5F7]'
             }`}
           >
             <input {...getInputProps()} />
 
             {preview ? (
               <div className="relative aspect-square max-h-48 mx-auto flex items-center justify-center">
-                <img src={preview} alt="Upload preview" className="max-h-full max-w-full object-contain rounded" />
+                <img src={preview} alt="Upload preview" className="max-h-full max-w-full object-contain rounded-lg" />
                 <button
                   type="button"
                   onClick={(e) => {
@@ -165,39 +165,39 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                     setFile(null);
                     setPreview(null);
                   }}
-                  className="absolute top-2 right-2 p-1.5 bg-ink text-white rounded hover:bg-red-700 transition-colors"
+                  className="absolute top-2 right-2 p-1.5 bg-black text-white rounded-full hover:bg-red-600 transition-colors shadow-sm"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col items-center py-4">
-                <div className="w-10 h-10 rounded-full bg-bg border border-hairline flex items-center justify-center text-accent mb-3">
+              <div className="flex flex-col items-center py-sp-3">
+                <div className="w-10 h-10 rounded-full bg-white border border-hairline flex items-center justify-center text-ink mb-3 shadow-xs">
                   <UploadCloud className="w-5 h-5" />
                 </div>
-                <p className="font-sans text-xs font-semibold text-ink">
+                <p className="text-xs font-semibold text-ink">
                   {isDragActive ? 'Drop garment photo here' : 'Drag & drop garment photo'}
                 </p>
-                <p className="font-mono text-[10px] text-taupe mt-1">Supports PNG, JPG, WEBP</p>
+                <p className="text-xs text-secondary mt-1">Supports PNG, JPG, WEBP</p>
               </div>
             )}
           </div>
 
           {/* Category Chips Selection */}
           <div>
-            <label className="block font-mono text-[10px] font-bold text-taupe mb-2 uppercase tracking-widest">
-              Category <span className="text-brass">*</span>
+            <label className="block text-[11px] font-semibold text-secondary mb-2 uppercase tracking-wide">
+              Category <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-sp-1">
               {FIXED_TAXONOMY.map((cat) => (
                 <button
                   key={cat.value}
                   type="button"
                   onClick={() => setCategory(cat.value)}
-                  className={`py-2 px-3 rounded text-xs font-semibold transition-all border font-sans uppercase tracking-wider ${
+                  className={`py-2 px-3 rounded-lg text-xs font-semibold transition-colors border uppercase tracking-wider ${
                     category === cat.value
-                      ? 'bg-accent text-white border-accent shadow-sm'
-                      : 'bg-surface text-taupe hover:text-ink border-hairline hover:bg-bg'
+                      ? 'bg-ink text-white border-ink'
+                      : 'bg-[#F5F5F7] text-secondary hover:text-ink border-hairline hover:bg-white'
                   }`}
                 >
                   {cat.label}
@@ -208,10 +208,10 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
 
           {/* Occasion Tags Multi-Select */}
           <div>
-            <label className="block font-mono text-[10px] font-bold text-taupe mb-2 uppercase tracking-widest">
+            <label className="block text-[11px] font-semibold text-secondary mb-2 uppercase tracking-wide">
               Occasion Tags
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-sp-1">
               {OCCASIONS.map((occ) => {
                 const isSelected = occasionTags.includes(occ);
                 return (
@@ -225,10 +225,10 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                         setOccasionTags([...occasionTags, occ]);
                       }
                     }}
-                    className={`py-1.5 px-3 rounded text-xs font-semibold border transition-all font-sans ${
+                    className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-colors ${
                       isSelected
-                        ? 'bg-brass/15 text-brass border-brass'
-                        : 'bg-surface text-taupe hover:text-ink border-hairline hover:bg-bg'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-[#F5F5F7] text-secondary hover:text-ink border-hairline hover:bg-white'
                     }`}
                   >
                     {occ}
@@ -240,10 +240,10 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
 
           {/* Season Tags Multi-Select */}
           <div>
-            <label className="block font-mono text-[10px] font-bold text-taupe mb-2 uppercase tracking-widest">
+            <label className="block text-[11px] font-semibold text-secondary mb-2 uppercase tracking-wide">
               Season Tags
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-sp-1">
               {SEASONS.map((season) => {
                 const isSelected = seasonTags.includes(season);
                 return (
@@ -257,10 +257,10 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                         setSeasonTags([...seasonTags, season]);
                       }
                     }}
-                    className={`py-1.5 px-3 rounded text-xs font-semibold border transition-all font-sans ${
+                    className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-colors ${
                       isSelected
-                        ? 'bg-accent text-white border-accent shadow-sm'
-                        : 'bg-surface text-taupe hover:text-ink border-hairline hover:bg-bg'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-[#F5F5F7] text-secondary hover:text-ink border-hairline hover:bg-white'
                     }`}
                   >
                     {season}
@@ -271,9 +271,9 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
           </div>
 
           {/* Brand & Price optional fields */}
-          <div className="grid grid-cols-2 gap-3 font-mono">
+          <div className="grid grid-cols-2 gap-sp-2">
             <div>
-              <label className="block text-[10px] font-bold text-taupe mb-1 uppercase tracking-widest">
+              <label className="block text-[11px] font-semibold text-secondary mb-1 uppercase tracking-wide">
                 Brand (optional)
               </label>
               <input
@@ -281,11 +281,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                 placeholder="e.g. Zara, Nike"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-xs text-ink placeholder-taupe/60 focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2 rounded-lg bg-[#F5F5F7] border border-hairline text-xs text-ink placeholder:text-secondary/60 focus:bg-white focus:outline-none focus:border-ink"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-taupe mb-1 uppercase tracking-widest">
+              <label className="block text-[11px] font-semibold text-secondary mb-1 uppercase tracking-wide">
                 Price (optional)
               </label>
               <input
@@ -294,7 +294,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                 placeholder="e.g. 59.99"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-xs text-ink placeholder-taupe/60 focus:outline-none focus:border-accent"
+                className="w-full px-3 py-2 rounded-lg bg-[#F5F5F7] border border-hairline text-xs text-ink placeholder:text-secondary/60 focus:bg-white focus:outline-none focus:border-ink tabular-nums"
               />
             </div>
           </div>
@@ -303,7 +303,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
           <button
             type="submit"
             disabled={isUploading}
-            className="w-full py-3 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest transition-all duration-200 flex items-center justify-center space-x-2 shadow-sm"
+            className="w-full py-3 rounded-full bg-ink hover:bg-black text-white font-semibold text-xs uppercase tracking-wider transition-colors duration-200 flex items-center justify-center space-x-sp-1 shadow-sm"
           >
             {isUploading ? (
               <>

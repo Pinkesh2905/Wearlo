@@ -31,33 +31,33 @@ export const GarmentTag: React.FC<GarmentTagProps> = ({ item, onTagClick }) => {
           onTagClick();
         }
       }}
-      className={`relative group inline-flex flex-col items-center select-none shadow-tag transition-all duration-200 ${
-        isUntagged ? 'cursor-pointer hover:scale-105' : ''
+      className={`relative group inline-flex flex-col items-center select-none shadow-xs transition-all duration-200 ${
+        isUntagged ? 'cursor-pointer hover:scale-102' : ''
       }`}
     >
-      {/* Brass Thread / Loop */}
-      <div className="w-[1.5px] h-3 bg-brass/70 -mb-[1px]" />
+      {/* Minimal Loop / Thread */}
+      <div className="w-[1px] h-2.5 bg-ink/30 -mb-[1px]" />
 
       {/* Swing Tag Body */}
       <div
-        className={`relative px-3 py-1.5 rounded-sm text-right font-mono transition-all border ${
+        className={`relative px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-sm text-right transition-all border ${
           isUntagged
-            ? 'bg-bg/95 border-dashed border-brass text-ink hover:border-brass/90'
-            : 'bg-[#FAF8F5] border-hairline text-ink'
+            ? 'bg-white border-dashed border-ink/40 text-ink hover:border-ink'
+            : 'bg-white border-hairline hover:border-ink/40 text-ink shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
         }`}
       >
         {/* Punch Hole Notch */}
-        <div className="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full border border-brass/60 bg-bg" />
+        <div className="absolute top-1.5 left-1.5 w-1.5 h-1.5 rounded-full border border-hairline bg-surface" />
 
         {/* Category Label */}
-        <div className="pl-2 text-[10px] font-bold uppercase tracking-widest text-brass leading-none">
+        <div className="pl-2 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-ink leading-none">
           {item.category}
         </div>
 
         {/* Priority Contextual Fact */}
         <div
-          className={`pl-2 text-[10px] mt-0.5 leading-none font-medium ${
-            isUntagged ? 'text-taupe italic underline decoration-dotted' : 'text-taupe'
+          className={`pl-2 text-[9px] sm:text-[11px] mt-1 leading-none font-medium tabular-nums ${
+            isUntagged ? 'text-secondary italic underline decoration-dotted' : 'text-secondary'
           }`}
         >
           {contextualFact}

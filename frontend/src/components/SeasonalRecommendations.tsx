@@ -264,18 +264,18 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
   );
 
   return (
-    <div className="space-y-4 font-mono">
+    <div className="space-y-sp-3 text-xs">
       {/* Header & Interactive Season Filter Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline pb-3">
-        <div className="flex items-center space-x-2">
-          <Sparkles className="w-4 h-4 text-brass" />
-          <h3 className="text-[11px] font-bold text-taupe uppercase tracking-widest">
-            Best Places to Visit in <strong className="text-ink">{activeSeason}</strong>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sp-1.5 border-b border-hairline pb-sp-2">
+        <div className="flex items-center space-x-sp-1">
+          <Sparkles className="w-4 h-4 text-secondary" />
+          <h3 className="text-xs font-semibold text-secondary uppercase tracking-wide">
+            Best Places to Visit in <strong className="text-ink font-semibold">{activeSeason}</strong>
           </h3>
         </div>
 
         {/* Season Selector Tabs */}
-        <div className="flex flex-wrap gap-1 text-xs">
+        <div className="flex flex-wrap gap-sp-1 text-xs">
           {SEASON_TABS.map((tab) => {
             const isActive = activeSeason === tab.key;
             return (
@@ -283,10 +283,10 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveSeason(tab.key)}
-                className={`px-3 py-1 rounded-md text-[11px] font-mono font-medium transition-all ${
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-accent text-white font-bold shadow-sm'
-                    : 'bg-bg hover:bg-surface text-taupe hover:text-ink border border-hairline'
+                    ? 'bg-ink text-white font-semibold'
+                    : 'bg-[#F5F5F7] hover:bg-white text-secondary hover:text-ink border border-hairline'
                 }`}
               >
                 <span>{tab.icon}</span> <span className="ml-1">{tab.label}</span>
@@ -297,37 +297,36 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
       </div>
 
       {/* Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-sp-3">
         {recommendedPlaces.map((place) => {
           const destStr = `${place.city}, ${place.country}`;
           const isSelected =
             selectedDestination?.toLowerCase() === destStr.toLowerCase();
 
           return (
-            <motion.div
+            <div
               key={place.city}
-              whileHover={{ y: -2 }}
-              className={`p-4 rounded-xl border transition-all duration-200 flex flex-col justify-between relative overflow-hidden group ${
+              className={`p-sp-3 sm:p-sp-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between relative overflow-hidden group ${
                 isSelected
-                  ? 'bg-surface border-accent shadow-md ring-2 ring-accent/10'
-                  : 'bg-surface border-hairline hover:border-taupe/60 hover:bg-bg/40'
+                  ? 'bg-white border-ink shadow-md'
+                  : 'bg-white border-hairline hover:border-secondary shadow-xs hover:shadow-md'
               }`}
             >
               {/* Badge Header */}
               <div className="space-y-2 mb-3">
-                <span className="text-[10px] font-mono font-bold text-accent bg-accent/10 border border-accent/20 px-2 py-0.5 rounded inline-block">
+                <span className="text-[11px] font-semibold text-secondary bg-[#F5F5F7] border border-hairline px-2.5 py-0.5 rounded-full inline-block">
                   {place.seasonBadge}
                 </span>
 
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="font-display font-bold text-base text-ink flex items-center space-x-1.5">
-                      <MapPin className="w-4 h-4 text-brass shrink-0" />
+                    <h4 className="font-semibold text-base text-ink flex items-center space-x-sp-1 tracking-tight">
+                      <MapPin className="w-4 h-4 text-ink shrink-0" />
                       <span>{destStr}</span>
                     </h4>
-                    <div className="flex items-center space-x-2 text-xs text-taupe font-mono mt-0.5">
+                    <div className="flex items-center space-x-sp-1 text-xs text-secondary mt-0.5 tabular-nums">
                       <span className="flex items-center space-x-1 text-ink font-medium">
-                        <Thermometer className="w-3.5 h-3.5 text-brass" />
+                        <Thermometer className="w-3.5 h-3.5 text-secondary" />
                         <span>{place.avgTemp}</span>
                       </span>
                       <span>•</span>
@@ -337,9 +336,9 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
                 </div>
 
                 {/* Wardrobe Tip */}
-                <div className="p-2.5 rounded-lg bg-bg border border-hairline text-xs font-mono text-ink/80 flex items-start space-x-2">
-                  <Shirt className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
-                  <span className="line-clamp-2 text-[11px]">
+                <div className="p-2.5 rounded-xl bg-[#F5F5F7] border border-hairline text-xs text-secondary flex items-start space-x-sp-1">
+                  <Shirt className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
+                  <span className="line-clamp-2 text-xs">
                     {place.wardrobeTip}
                   </span>
                 </div>
@@ -349,10 +348,10 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
               <button
                 type="button"
                 onClick={() => onSelect(destStr, place.lat, place.lon)}
-                className={`w-full py-2 px-3 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center space-x-1.5 ${
+                className={`w-full py-2 px-3 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center space-x-sp-1 ${
                   isSelected
-                    ? 'bg-accent text-white shadow-sm'
-                    : 'bg-bg hover:bg-brass/15 border border-hairline hover:border-brass text-taupe hover:text-ink'
+                    ? 'bg-accent text-white'
+                    : 'bg-[#F5F5F7] hover:bg-white border border-hairline hover:border-secondary text-secondary hover:text-ink'
                 }`}
               >
                 {isSelected ? (
@@ -367,7 +366,7 @@ export const SeasonalRecommendations: React.FC<SeasonalRecommendationsProps> = (
                   </>
                 )}
               </button>
-            </motion.div>
+            </div>
           );
         })}
       </div>

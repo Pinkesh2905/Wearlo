@@ -19,16 +19,48 @@ class ColorUtilsTest(TestCase):
         self.assertEqual(rgb_to_hex((0, 255, 0)), '#00ff00')
         self.assertEqual(rgb_to_hex((0, 0, 255)), '#0000ff')
 
-    def test_color_matching(self):
-        self.assertEqual(find_nearest_color_name((255, 0, 0)), 'Red')
-        self.assertEqual(find_nearest_color_name((0, 0, 255)), 'Blue')
-        self.assertEqual(find_nearest_color_name((0, 255, 0)), 'Green')
-        self.assertEqual(find_nearest_color_name((15, 15, 15)), 'Black')
-        self.assertEqual(find_nearest_color_name((250, 250, 250)), 'White')
+    def test_color_matching_basics(self):
+        self.assertEqual(find_nearest_color_name((215, 35, 35)), 'Red')
+        self.assertEqual(find_nearest_color_name((65, 105, 225)), 'Royal Blue')
+        self.assertEqual(find_nearest_color_name((34, 160, 75)), 'Green')
+        self.assertEqual(find_nearest_color_name((18, 18, 18)), 'Black')
+        self.assertEqual(find_nearest_color_name((255, 255, 255)), 'White')
+
+    def test_fashion_color_ciede2000_matching(self):
+        """
+        Verify perceptual CIEDE2000 matching for subtle, muted, and desaturated
+        fashion tones that were previously misclassified as generic grey, navy, or red.
+        """
+        fashion_test_cases = {
+            'Mustard': (212, 160, 23),       # Mustard yellow != Yellow or Grey
+            'Burgundy': (115, 15, 45),       # Deep wine burgundy != Navy or Red
+            'Charcoal': (54, 69, 79),        # Dark charcoal != Grey or Black
+            'Olive': (107, 114, 43),         # Olive green != Green or Grey
+            'Terracotta': (204, 93, 63),     # Earthy terracotta != Orange or Brown
+            'Sage': (158, 174, 156),         # Muted sage != Grey or Green
+            'Blush': (235, 180, 185),        # Soft blush != Pink or White
+            'Teal': (0, 128, 128),           # Rich teal != Blue or Green
+            'Denim Blue': (43, 84, 126),     # Muted denim blue != Navy or Grey
+            'Camel': (193, 154, 107),        # Warm camel != Brown or Beige
+            'Rust': (183, 65, 14),           # Deep rust != Orange or Brown
+            'Taupe': (140, 120, 105),        # Neutral taupe != Grey or Brown
+            'Forest Green': (31, 81, 43),    # Deep forest green != Black or Green
+            'Ivory': (255, 255, 240),        # Warm ivory != White or Yellow
+            'Cognac': (154, 70, 36),         # Rich cognac leather != Brown or Orange
+            'Slate': (112, 128, 144),        # Slate blue-grey != Grey or Navy
+        }
+
+        for expected_name, rgb_val in fashion_test_cases.items():
+            matched_name = find_nearest_color_name(rgb_val)
+            self.assertEqual(
+                matched_name,
+                expected_name,
+                f"Expected {expected_name} for RGB {rgb_val}, but got {matched_name}"
+            )
 
     def test_extract_dominant_color(self):
         # Create a simple red 50x50 image in memory
-        img = Image.new('RGB', (50, 50), color=(255, 0, 0))
+        img = Image.new('RGB', (50, 50), color=(215, 35, 35))
         buffer = io.BytesIO()
         img.save(buffer, format='JPEG')
         image_bytes = buffer.getvalue()
@@ -36,6 +68,29 @@ class ColorUtilsTest(TestCase):
         hex_code, color_name = extract_dominant_color_from_image(image_bytes)
         self.assertEqual(color_name, 'Red')
         self.assertTrue(hex_code.startswith('#'))
+
+    def test_extract_mustard_dominant_color(self):
+        # Create a mustard 50x50 image in memory
+        img = Image.new('RGB', (50, 50), color=(212, 160, 23))
+        buffer = io.BytesIO()
+        img.save(buffer, format='JPEG')
+        image_bytes = buffer.getvalue()
+
+        hex_code, color_name = extract_dominant_color_from_image(image_bytes)
+        self.assertEqual(color_name, 'Mustard')
+        self.assertTrue(hex_code.startswith('#'))
+
+    def test_extract_burgundy_dominant_color(self):
+        # Create a burgundy 50x50 image in memory
+        img = Image.new('RGB', (50, 50), color=(115, 15, 45))
+        buffer = io.BytesIO()
+        img.save(buffer, format='JPEG')
+        image_bytes = buffer.getvalue()
+
+        hex_code, color_name = extract_dominant_color_from_image(image_bytes)
+        self.assertEqual(color_name, 'Burgundy')
+        self.assertTrue(hex_code.startswith('#'))
+
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True, CELERY_TASK_STORE_EAGER_RESULT=True)
 class ClosetAPITest(TestCase):

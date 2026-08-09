@@ -75,18 +75,18 @@ export const OnboardingWalkthrough: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/70 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-sp-3 bg-black/50 backdrop-blur-sm">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 16 }}
+          initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 16 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="w-full max-w-lg bg-bg rounded-xl border border-hairline shadow-2xl overflow-hidden relative"
+          exit={{ opacity: 0, scale: 0.98, y: 8 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className="w-full max-w-lg bg-white rounded-2xl border border-hairline shadow-2xl overflow-hidden relative"
         >
           {/* Top Bar: Step Indicator & Skip Button */}
-          <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-hairline/60">
-            <div className="flex items-center space-x-2">
-              <span className="font-mono text-xs font-bold text-brass uppercase tracking-widest bg-surface border border-hairline px-2.5 py-1 rounded">
+          <div className="px-sp-4 pt-sp-3 pb-sp-2 flex items-center justify-between border-b border-hairline">
+            <div className="flex items-center space-x-sp-1">
+              <span className="text-xs font-semibold text-secondary uppercase tracking-wide bg-[#F5F5F7] border border-hairline px-2.5 py-1 rounded-full">
                 Step {activeStep.stepNumber} of {steps.length}
               </span>
             </div>
@@ -94,7 +94,7 @@ export const OnboardingWalkthrough: React.FC = () => {
             <button
               onClick={handleSkip}
               disabled={isSubmitting}
-              className="text-xs font-mono text-taupe hover:text-ink transition-colors flex items-center space-x-1 px-2 py-1 rounded hover:bg-surface border border-transparent hover:border-hairline"
+              className="text-xs text-secondary hover:text-ink transition-colors flex items-center space-x-1 px-2.5 py-1 rounded-full hover:bg-[#F5F5F7] font-medium"
             >
               <span>Skip</span>
               <X className="w-3.5 h-3.5" />
@@ -102,50 +102,50 @@ export const OnboardingWalkthrough: React.FC = () => {
           </div>
 
           {/* Main Card Content */}
-          <div className="p-6 sm:p-8 space-y-6 text-center">
+          <div className="p-sp-4 sm:p-sp-5 space-y-sp-4 text-center">
             {/* Step Icon Badge */}
             <motion.div
               key={`icon-${activeStep.stepNumber}`}
-              initial={{ scale: 0.8, opacity: 0 }}
+              initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="mx-auto w-20 h-20 rounded-2xl bg-surface border-2 border-hairline flex items-center justify-center text-accent shadow-sm relative group"
+              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
+              className="mx-auto w-20 h-20 rounded-2xl bg-[#F5F5F7] border border-hairline flex items-center justify-center text-accent shadow-xs relative group"
             >
-              <div className="absolute -inset-1 rounded-2xl bg-brass/10 blur-sm -z-10" />
               <StepIcon className="w-10 h-10 stroke-[1.5] text-accent" />
             </motion.div>
 
             {/* Step Heading & Short Sentence */}
-            <div className="space-y-2 max-w-md mx-auto">
+            <div className="space-y-sp-1 max-w-md mx-auto">
               <motion.h2
                 key={`title-${activeStep.stepNumber}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-2xl sm:text-3xl font-display font-semibold italic text-ink leading-tight"
+                transition={{ duration: 0.35 }}
+                className="text-2xl sm:text-3xl font-semibold text-ink leading-tight tracking-tight"
               >
                 {activeStep.title}
               </motion.h2>
               <motion.p
                 key={`sentence-${activeStep.stepNumber}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 }}
-                className="font-sans text-sm text-taupe leading-relaxed"
+                transition={{ delay: 0.05, duration: 0.35 }}
+                className="text-sm text-secondary leading-relaxed"
               >
                 {activeStep.sentence}
               </motion.p>
             </div>
 
             {/* Step Dots Navigation */}
-            <div className="flex items-center justify-center space-x-2 pt-2">
+            <div className="flex items-center justify-center space-x-sp-1 pt-1">
               {steps.map((step, idx) => (
                 <button
                   key={step.stepNumber}
                   onClick={() => setStep(idx)}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     idx === currentStep
-                      ? 'w-7 bg-brass'
-                      : 'w-2 bg-hairline hover:bg-taupe/40'
+                      ? 'w-7 bg-accent'
+                      : 'w-2 bg-hairline hover:bg-secondary/40'
                   }`}
                   aria-label={`Go to step ${step.stepNumber}`}
                 />
@@ -154,12 +154,12 @@ export const OnboardingWalkthrough: React.FC = () => {
           </div>
 
           {/* Footer Controls */}
-          <div className="px-6 py-4 bg-surface border-t border-hairline flex items-center justify-between">
+          <div className="px-sp-4 py-3 bg-[#F5F5F7] border-t border-hairline flex items-center justify-between">
             {currentStep > 0 ? (
               <button
                 onClick={prevStep}
                 disabled={isSubmitting}
-                className="flex items-center space-x-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-taupe hover:text-ink px-3 py-2 rounded-md hover:bg-bg border border-hairline transition-all"
+                className="flex items-center space-x-sp-1 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-ink px-3.5 py-2 rounded-full hover:bg-white border border-hairline transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -172,7 +172,7 @@ export const OnboardingWalkthrough: React.FC = () => {
               <button
                 onClick={handleFinish}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 font-sans text-xs font-bold uppercase tracking-widest bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-md shadow-sm transition-all duration-200"
+                className="flex items-center space-x-sp-1 text-xs font-semibold uppercase tracking-wider bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-full transition-colors duration-200"
               >
                 <span>Get Started</span>
                 <Check className="w-4 h-4" />
@@ -181,7 +181,7 @@ export const OnboardingWalkthrough: React.FC = () => {
               <button
                 onClick={nextStep}
                 disabled={isSubmitting}
-                className="flex items-center space-x-2 font-sans text-xs font-bold uppercase tracking-widest bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-md shadow-sm transition-all duration-200"
+                className="flex items-center space-x-sp-1 text-xs font-semibold uppercase tracking-wider bg-accent hover:bg-accent-hover text-white px-5 py-2.5 rounded-full transition-colors duration-200"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4" />

@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import ClientAuthInitializer from "@/components/ClientAuthInitializer";
 import { OnboardingWalkthrough } from "@/components/OnboardingWalkthrough";
 
-const fraunces = Fraunces({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  weight: ["400", "500", "600", "700"],
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-ibm-plex-mono",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -28,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${ibmPlexMono.variable}`}>
+    <html lang="en" className={`${instrumentSans.variable} ${instrumentSerif.variable}`}>
       <body className="bg-bg text-ink antialiased min-h-screen font-sans">
         <ClientAuthInitializer />
         {children}
@@ -37,3 +38,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+

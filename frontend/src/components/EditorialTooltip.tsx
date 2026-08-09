@@ -74,13 +74,13 @@ export const EditorialTooltip: React.FC<EditorialTooltipProps> = ({
               position === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
             }`}
           >
-            <div className="bg-surface border border-hairline px-2.5 py-1 rounded shadow-paper flex items-center space-x-1.5 backdrop-blur-xs">
+            <div className="bg-white border border-hairline px-2.5 py-1 rounded-md shadow-md flex items-center space-x-sp-1 backdrop-blur-xs">
               {tag && (
-                <span className="font-mono text-[9px] font-bold text-brass uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-accent uppercase tracking-wide">
                   {tag}
                 </span>
               )}
-              <span className="font-mono text-[11px] text-ink font-medium leading-none">
+              <span className="text-xs text-ink font-medium leading-none">
                 {text}
               </span>
             </div>

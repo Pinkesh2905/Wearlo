@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Shirt, Mail, Lock, Loader2, ArrowRight, Sparkles } from 'lucide-react';
+import { Shirt, Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { api } from '@/lib/api';
+import { WearloLogo } from '@/components/WearloLogo';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -83,19 +84,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-md editorial-card p-5 sm:p-8 rounded border border-hairline shadow-sm relative overflow-hidden"
+      transition={{ duration: 0.4 }}
+      className="w-full max-w-md bg-white p-sp-4 sm:p-sp-5 rounded-2xl border border-hairline shadow-md relative overflow-hidden"
     >
       {/* Header Logo */}
-      <div className="flex flex-col items-center text-center mb-8">
-        <div className="w-12 h-12 rounded bg-surface border border-hairline flex items-center justify-center text-accent mb-3 shadow-sm">
-          <Shirt className="w-6 h-6 stroke-[1.5]" />
-        </div>
-        <h1 className="text-2xl font-display font-semibold italic text-ink">
+      <div className="flex flex-col items-center text-center mb-sp-4">
+        <WearloLogo variant="stacked" size="lg" showTagline={true} className="mb-3" />
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight mt-2">
           {mode === 'login' ? 'Welcome Back' : 'Create Account'}
         </h1>
-        <p className="font-mono text-xs text-taupe mt-1.5 max-w-xs">
+        <p className="text-xs text-secondary mt-1.5 max-w-xs leading-relaxed">
           {mode === 'login'
             ? 'Sign in to access your digital wardrobe & outfit recommendations'
             : 'Start cataloging your wardrobe with automated color & background extraction'}
@@ -103,44 +103,44 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
       </div>
 
       {error && (
-        <div className="mb-6 p-3 rounded bg-red-50 border border-red-200 text-red-700 font-mono text-xs text-center">
+        <div className="mb-sp-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs text-center font-medium">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 font-mono text-xs">
+      <form onSubmit={handleSubmit} className="space-y-sp-3 text-xs">
         {/* Email */}
         <div>
-          <label className="block font-bold text-taupe mb-1.5 uppercase tracking-widest text-[10px]">
+          <label className="block font-semibold text-secondary mb-1.5 uppercase tracking-wide text-[11px]">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-taupe absolute left-3 top-2.5" />
+            <Mail className="w-4 h-4 text-secondary absolute left-3 top-3" />
             <input
               type="email"
               required
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded bg-bg border border-hairline text-xs text-ink placeholder-taupe/60 focus:outline-none focus:border-accent transition-colors"
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F5F7] border border-hairline text-xs text-ink placeholder:text-secondary/60 focus:bg-white focus:outline-none focus:border-ink transition-colors"
             />
           </div>
         </div>
 
         {/* Password */}
         <div>
-          <label className="block font-bold text-taupe mb-1.5 uppercase tracking-widest text-[10px]">
+          <label className="block font-semibold text-secondary mb-1.5 uppercase tracking-wide text-[11px]">
             Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-taupe absolute left-3 top-2.5" />
+            <Lock className="w-4 h-4 text-secondary absolute left-3 top-3" />
             <input
               type="password"
               required
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded bg-bg border border-hairline text-xs text-ink placeholder-taupe/60 focus:outline-none focus:border-accent transition-colors"
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F5F7] border border-hairline text-xs text-ink placeholder:text-secondary/60 focus:bg-white focus:outline-none focus:border-ink transition-colors"
             />
           </div>
         </div>
@@ -148,18 +148,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         {/* Confirm Password (Register mode) */}
         {mode === 'register' && (
           <div>
-            <label className="block font-bold text-taupe mb-1.5 uppercase tracking-widest text-[10px]">
+            <label className="block font-semibold text-secondary mb-1.5 uppercase tracking-wide text-[11px]">
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-taupe absolute left-3 top-2.5" />
+              <Lock className="w-4 h-4 text-secondary absolute left-3 top-3" />
               <input
                 type="password"
                 required
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded bg-bg border border-hairline text-xs text-ink placeholder-taupe/60 focus:outline-none focus:border-accent transition-colors"
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F5F7] border border-hairline text-xs text-ink placeholder:text-secondary/60 focus:bg-white focus:outline-none focus:border-ink transition-colors"
               />
             </div>
           </div>
@@ -168,17 +168,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         {/* Temperature unit preference (Register mode) */}
         {mode === 'register' && (
           <div>
-            <label className="block font-bold text-taupe mb-1.5 uppercase tracking-widest text-[10px]">
+            <label className="block font-semibold text-secondary mb-1.5 uppercase tracking-wide text-[11px]">
               Temperature Units
             </label>
-            <div className="grid grid-cols-2 gap-2 font-sans">
+            <div className="grid grid-cols-2 gap-sp-1">
               <button
                 type="button"
                 onClick={() => setUnitPreference('C')}
-                className={`py-2 rounded text-xs font-semibold uppercase tracking-wider border transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors ${
                   unitPreference === 'C'
-                    ? 'bg-accent text-white border-accent shadow-sm'
-                    : 'bg-surface text-taupe border-hairline'
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-[#F5F5F7] text-secondary border-hairline hover:text-ink'
                 }`}
               >
                 Celsius (°C)
@@ -186,10 +186,10 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
               <button
                 type="button"
                 onClick={() => setUnitPreference('F')}
-                className={`py-2 rounded text-xs font-semibold uppercase tracking-wider border transition-all ${
+                className={`py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-colors ${
                   unitPreference === 'F'
-                    ? 'bg-accent text-white border-accent shadow-sm'
-                    : 'bg-surface text-taupe border-hairline'
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-[#F5F5F7] text-secondary border-hairline hover:text-ink'
                 }`}
               >
                 Fahrenheit (°F)
@@ -202,32 +202,32 @@ export const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 mt-2 rounded bg-accent hover:bg-accent-hover text-white font-sans font-bold text-xs uppercase tracking-widest shadow-sm transition-all duration-200 flex items-center justify-center space-x-2 group"
+          className="w-full py-3 mt-2 rounded-full bg-ink hover:bg-black text-white font-semibold text-xs uppercase tracking-wider transition-colors duration-200 flex items-center justify-center space-x-sp-1 group"
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
               <span>{mode === 'login' ? 'Sign In' : 'Create Account'}</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </>
           )}
         </button>
       </form>
 
       {/* Switch mode footer */}
-      <div className="mt-6 pt-6 border-t border-hairline text-center font-mono text-xs text-taupe">
+      <div className="mt-sp-3 pt-sp-3 border-t border-hairline text-center text-xs text-secondary">
         {mode === 'login' ? (
           <p>
             Don't have a Wearlo account?{' '}
-            <Link href="/register" className="text-accent font-bold hover:underline">
+            <Link href="/register" className="text-ink font-semibold hover:underline">
               Create one now
             </Link>
           </p>
         ) : (
           <p>
             Already have an account?{' '}
-            <Link href="/login" className="text-accent font-bold hover:underline">
+            <Link href="/login" className="text-ink font-semibold hover:underline">
               Sign in
             </Link>
           </p>

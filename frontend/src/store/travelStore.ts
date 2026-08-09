@@ -61,6 +61,7 @@ interface TravelState {
   fetchPackingList: (planId: number) => Promise<void>;
   togglePackedItem: (itemId: number, isPacked?: boolean) => Promise<void>;
   addPackingItem: (planId: number, closetItemId: number) => Promise<void>;
+  deletePlan: (planId: number) => Promise<void>;
   resetActiveList: () => void;
 }
 
@@ -90,6 +91,9 @@ export const useTravelStore = create<TravelState>((set, get) => ({
       const res = await api.get<{ active_plan: TravelPlan | null }>('/travel/plans/active/');
       const plan = res.data.active_plan;
       set({ activeTrip: plan, isLoadingActiveTrip: false });
+      if (plan) {
+        get().fetchPackingList(plan.id);
+      }
       return plan;
     } catch {
       set({ activeTrip: null, isLoadingActiveTrip: false });
@@ -104,13 +108,28 @@ export const useTravelStore = create<TravelState>((set, get) => ({
       const newPlan = res.data;
       set((state) => ({
         plans: [newPlan, ...state.plans],
+        activeTrip: newPlan,
         isCreatingPlan: false,
       }));
+      get().fetchPackingList(newPlan.id);
       return newPlan;
     } catch (err: any) {
       const detail = err.response?.data?.end_date?.[0] || err.response?.data?.detail || 'Failed to create trip.';
       set({ error: detail, isCreatingPlan: false });
       throw err;
+    }
+  },
+
+  deletePlan: async (planId: number) => {
+    try {
+      await api.delete(`/travel/plans/${planId}/`);
+      set((state) => ({
+        plans: state.plans.filter((p) => p.id !== planId),
+        activeTrip: state.activeTrip?.id === planId ? null : state.activeTrip,
+        activePackingList: state.activeTrip?.id === planId ? null : state.activePackingList,
+      }));
+    } catch (err: any) {
+      console.error('Failed to delete travel plan:', err);
     }
   },
 
@@ -159,5 +178,6 @@ export const useTravelStore = create<TravelState>((set, get) => ({
     }
   },
 
-  resetActiveList: () => set({ activePackingList: null }),
+  resetActiveList: () => set({ activePackingList: null, activeTrip: null }),
 }));
+
