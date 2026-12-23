@@ -12,6 +12,7 @@ rembg>=2.0.50
 onnxruntime>=1.16.0
 colorthief>=0.2.1
 Pillow>=10.0.0
+scikit-image>=0.22.0
 python-decouple>=3.8
 requests>=2.31.0
 transformers>=4.40.0
